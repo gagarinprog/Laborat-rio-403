@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório 403</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Literata:opsz,wght@7..72,400..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: professor de cursinho com caneta vermelha — direto, exigente, sem enfeite.
+   IDEA: um vade-mécum riscado à mão: lei seca com marca-texto nas palavras-trava e correção em vermelho.
+   PICTURE: a prova em 40 blocos (o peso de cada área visível) + o próprio treino funcionando.
+   COLOUR and TYPE: papel branco, tinta quase preta, azul SUS dominante, marca-texto amarelo, caneta vermelha; Archivo largo + Literata para a lei.
+   LAYOUT: faixa azul de comando no topo, abas por hash, coluna de leitura de 70 caracteres, cartões de questão com 5 alternativas. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#15171c,#e8eaee);--mut:light-dark(#5b6170,#9aa1ae);
+--line:light-dark(#e3e5ea,#262b35);--card:light-dark(#f6f7f9,#161a22);
+--sus:light-dark(#0b5cad,#5aa2ff);--susd:light-dark(#073f78,#0b2c52);--hl:#ffe14d;--hlink:#15171c;
+--red:light-dark(#c81e2b,#ff6b72);--ok:light-dark(#0b5cad,#7fb8ff);
+--port:light-dark(#8a8f99,#6d7380);--adm:light-dark(#6b3fa0,#b08ae6);--const:light-dark(#b3541e,#f0a06a);--rlm:light-dark(#127a6a,#4fd1bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1,h2,h3{font-stretch:112%;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:clamp(24px,3vw,32px);font-weight:750}h3{font-size:19px;font-weight:700}
+p{margin:.4em 0 .8em}
+.top{background:var(--susd);color:#fff}
+.top a{color:#fff}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.tabs a{flex:none;padding:13px 14px;text-decoration:none;color:var(--mut);font-weight:650;border-bottom:3px solid transparent;font-size:15px}
+nav.tabs a.on{color:var(--ink);border-color:var(--sus)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.big{font-size:clamp(56px,10vw,104px);font-weight:800;font-stretch:118%;line-height:.9;letter-spacing:-.02em}
+.sub{color:#cfe0f5;max-width:60ch}
+.blocks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.blocks i{aspect-ratio:1;border-radius:4px;display:block;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.25)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px;color:#dbe6f3}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card h3{margin-bottom:.3em}
+.tag{display:inline-block;font-size:13px;font-weight:650;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--ink);margin:0 6px 6px 0}
+.tag.new{background:var(--hl);color:var(--hlink)}
+.btn{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--sus);background:var(--sus);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--sus)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,input[type=text],input[type=search],input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar .tr span{display:block;height:100%;background:var(--c);border-radius:99px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.plan{border-collapse:collapse;width:100%;font-size:15px}
+table.plan th,table.plan td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.plan td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.view{display:none}.view.on{display:block}
+/* questão */
+.q{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--bg);margin:14px 0}
+.q .meta{font-size:13px;color:var(--mut);margin-bottom:6px}
+.q .stem{font-size:17px;font-weight:600;margin-bottom:12px}
+.q .prem{font-family:Literata,Georgia,serif;background:var(--card);border-left:4px solid var(--sus);padding:10px 14px;border-radius:6px;margin:0 0 12px}
+.opt{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;width:100%;text-align:left;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:10px;padding:10px 12px;margin:7px 0;cursor:pointer}
+.opt .L{font-weight:800;color:var(--mut)}
+.opt .tx{font-family:Literata,Georgia,serif;font-size:15.5px}
+.opt .ctx{color:var(--mut)}
+.opt.ok{border-color:var(--ok);background:light-dark(#e8f1fb,#13263d)}
+.opt.no{border-color:var(--red);background:light-dark(#fdecee,#3a1a1e)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;font-size:15.5px}
+.fb .verd{font-weight:800}.fb .verd.y{color:var(--ok)}.fb .verd.n{color:var(--red)}
+.fb .lei{font-family:Literata,Georgia,serif;background:var(--card);padding:8px 12px;border-radius:8px;margin:6px 0}
+mark{background:var(--hl);color:var(--hlink);padding:0 2px;border-radius:2px}
+s.err{color:var(--red);text-decoration-thickness:2px}
+ins.cor{color:var(--red);text-decoration:none;font-weight:700}
+/* lei seca */
+.lawbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.chip{font:inherit;font-size:14px;font-weight:650;min-height:40px;padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--sus);border-color:var(--sus);color:#fff}
+.law{max-width:76ch}
+.law .h{font-weight:800;font-stretch:110%;color:var(--sus);margin:22px 0 6px;font-size:15px}
+.art{font-family:Literata,Georgia,serif;font-size:16.5px;line-height:1.62;padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.art p{margin:.25em 0}
+.art .nt{font-family:Archivo,sans-serif;font-size:13px;color:var(--mut)}
+.art .aact{font-family:Archivo,sans-serif;margin-top:6px}
+.art.rev p:not(.nt){color:var(--mut)}
+.map{columns:2 300px;column-gap:24px;font-size:15px;margin:0;padding-left:1.1em}
+.map li{break-inside:avoid;margin-bottom:6px}
+.split{display:grid;grid-template-columns:15em minmax(0,1fr);gap:28px}
+.side a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+.side a.on{background:var(--card);color:var(--rlm);box-shadow:inset 3px 0 0 var(--rlm)}
+.lesson{max-width:72ch}
+.lesson p{font-size:16.5px}
+.f{font-family:"Cambria Math","STIX Two Math",Literata,serif;font-size:1.05em;white-space:nowrap}
+table.tt{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:8px 0;font-size:15px}
+table.tt th,table.tt td{border:1px solid var(--line);padding:4px 10px;text-align:center}
+table.tt td.V{color:var(--ok);font-weight:700}table.tt td.F{color:var(--red)}
+.ttw{display:grid;gap:10px;margin:14px 0}
+.kpi{display:flex;flex-wrap:wrap;gap:22px}
+.kpi div b{display:block;font-size:30px;font-stretch:115%;font-variant-numeric:tabular-nums}
+.timer{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.note{font-size:13.5px;color:var(--mut)}
+.venn{max-width:340px}
+footer{color:var(--mut);font-size:14px}
+/* trilha */
+.side .pg{float:right;font-size:12px;color:var(--mut);font-weight:700}
+.dots{display:flex;align-items:center;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.dot{width:26px;height:10px;border-radius:99px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dot.ok{background:var(--rlm)}.dot.cur{outline:2px solid var(--ink);outline-offset:2px}
+.act{margin:16px 0 8px;padding:18px;border:2px dashed var(--line);border-radius:14px;background:var(--card)}
+.nav2{justify-content:space-between;margin:10px 0 0}
+.say{font-weight:600;margin:12px 0 0}.say.y{color:var(--ok)}.say.n{color:var(--red)}
+.cV{color:var(--ok)}.cF{color:var(--red)}
+.chip.bad,.wd.bad{background:light-dark(#fdecee,#3a1a1e);border-color:var(--red);color:var(--red)}
+.act .chip.on{background:var(--rlm);border-color:var(--rlm);color:#fff}
+.clsrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.clsrow .ctext{font-family:Literata,serif}.clsrow .cbtn{display:flex;gap:6px;flex-wrap:wrap}
+.clsrow .why{grid-column:1/-1;font-size:14px;color:var(--mut)}.clsrow.done .why{color:var(--ok)}
+@media(max-width:600px){.clsrow{grid-template-columns:minmax(0,1fr)}}
+.words{font-family:Literata,serif;font-size:19px;line-height:2.2}
+.wd{font:inherit;border:1px solid transparent;background:none;color:var(--ink);padding:2px 4px;border-radius:6px;cursor:pointer}
+.wd:hover{border-color:var(--line)}.wd.on{background:var(--hl);color:var(--hlink);font-weight:700}
+.swbox{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:600px){.swbox{grid-template-columns:minmax(0,1fr)}}
+.circ{width:100%;height:auto;color:var(--ink)}
+.swctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sw{font:inherit;display:grid;place-items:center;width:74px;height:84px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:800}
+.sw span{font-size:22px;font-family:"Cambria Math",serif}.sw em{font-style:normal;font-size:14px;color:var(--red)}
+.sw[aria-pressed=true]{border-color:var(--ok);background:light-dark(#e8f1fb,#13263d)}.sw[aria-pressed=true] em{color:var(--ok)}
+.lampw{display:grid;justify-items:center}.lamp{width:64px}.lamp .bulb{fill:var(--line);stroke:var(--mut);stroke-width:2;transition:fill .2s}.lamp .base{fill:var(--mut)}
+.lamp.on .bulb{fill:var(--hl);filter:drop-shadow(0 0 10px #ffe14d)}
+table.tt.mini td,table.tt.mini th{padding:3px 9px}
+.goal{font-weight:650}
+.slots{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+.slot{width:76px;height:56px;border-radius:10px;border:2px dashed var(--mut);background:var(--bg);font:700 20px "Cambria Math",Literata,serif;color:var(--ink);cursor:pointer}
+.slot.full{border-style:solid;border-color:var(--sus)}.slot.right{border-color:var(--ok);background:light-dark(#e8f1fb,#13263d)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tile{font:600 16px Archivo,sans-serif;min-height:46px;padding:8px 14px;border-radius:10px;border:2px solid var(--sus);background:var(--bg);color:var(--ink);cursor:grab;touch-action:none;user-select:none;box-shadow:0 2px 0 var(--sus)}
+.tile.sel{background:var(--hl);color:var(--hlink);border-color:var(--hlink)}.tile.lift{opacity:.35}
+.tile.ghost{box-shadow:0 10px 24px rgba(0,0,0,.25);background:var(--hl);color:var(--hlink)}
+.tile.used{cursor:default;box-shadow:none;border-color:var(--ok)}
+.zone.hot{outline:3px solid var(--hl);outline-offset:2px}
+.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 1.6em minmax(0,1.2fr);gap:10px;align-items:center;margin:8px 0}
+.mleft{font-weight:600}.arrow{text-align:center;color:var(--mut)}
+.mz{min-height:52px;border:2px dashed var(--mut);border-radius:10px;display:flex;align-items:center;padding:4px;background:var(--bg)}
+.mz.right{border-style:solid;border-color:var(--ok)}.mz .tile{width:100%}
+@media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr)}.arrow{display:none}}
+.bks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.bk{min-height:140px;border:2px dashed var(--mut);border-radius:12px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.blank{width:5.5em;text-align:center;font-weight:700}.blank.right{border-color:var(--ok)}
+.fillq{font-size:17px;margin-bottom:10px;line-height:2.3}
+.cell{font:700 16px Archivo;width:44px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.cell.right{border-color:var(--ok);color:var(--ok)}.cell.wrong{border-color:var(--red);color:var(--red);background:light-dark(#fdecee,#3a1a1e)}
+.morph{padding:18px;text-align:center}.big2{font-size:40px;font-weight:700}
+.qsvg{width:100%;max-width:420px;color:var(--ink);display:block}#ga{transition:transform .3s}
+.qlist{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px}
+.qlist li{padding:6px 10px;border-radius:8px;background:var(--bg)}.qlist .tv{color:var(--ok);font-weight:700}.qlist .tf{color:var(--mut)}
+.dom{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pc{padding:8px 12px;border-radius:10px;font-weight:700;font-family:"Cambria Math",serif}
+.pv{background:light-dark(#e8f1fb,#13263d);color:var(--ok)}.pf{background:light-dark(#fdecee,#3a1a1e);color:var(--red)}
+.tree{width:100%;max-width:440px;height:auto;color:var(--ink)}
+.urn{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.urn svg{width:200px;color:var(--ink)}.ball.pick{cursor:pointer}
+.coins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:600px){.coins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.coin{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-style:normal;font-weight:800;font-size:13px;margin:0 2px;background:var(--hl);color:var(--hlink)}.coin.K{background:var(--line);color:var(--ink)}
+.vwrap{position:relative;max-width:520px}.vsvg{width:100%;display:block;color:var(--ink)}
+.vz{position:absolute;transform:translate(-50%,-50%);min-width:92px;min-height:44px;border:2px dashed var(--mut);border-radius:10px;background:color-mix(in srgb,var(--bg) 85%,transparent);font-size:12px;color:var(--mut);padding:4px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.vz .tile.mini{font-size:11px;min-height:0;padding:2px 6px;box-shadow:none}
+.seqv,.seqd{display:flex;gap:10px;font:700 26px Archivo;margin:8px 0}.seqv span{width:54px;height:54px;display:grid;place-items:center;border-radius:12px;background:var(--bg);border:2px solid var(--line)}
+.seqv .qm{border-style:dashed;color:var(--mut)}.seqd{font-size:15px;color:var(--rlm);padding-left:34px}.seqd span{width:54px;text-align:center}
+.pbar{height:30px;margin:6px 0;background:var(--line);border-radius:8px;overflow:hidden}.pbar span{display:flex;align-items:center;padding-left:8px;height:100%;background:var(--sus);color:#fff;font-weight:700;transition:width .25s}.pbar .pb1{background:var(--rlm)}
+input[type=range]{accent-color:var(--rlm);min-height:32px}
+/* v2 */
+.side a{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.side .pg{float:none;flex:none}
+.top.compact{padding-block:14px}.top.compact .hero{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.top.compact .hero>div:last-child,.top.compact .sub,.top.compact .row{display:none}
+.top.compact .hero>div:first-child{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.top.compact .big{font-size:34px}.top.compact h1{font-size:18px;margin:0}.top.compact p{margin:0!important}
+.top:not(.compact) .big{font-size:clamp(56px,8vw,88px)}
+
+.opt.pick{border-color:var(--ink);background:var(--line)}
+.hhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px}
+.stk{display:grid;gap:6px;justify-items:end;font-size:15px}.dots14{display:flex;gap:4px}.dots14 i{width:14px;height:14px;border-radius:4px;background:var(--line);display:block}.dots14 i.on{background:var(--rlm)}
+.hsteps{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.hs{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.hs .n{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:800 22px Archivo;font-stretch:115%;background:var(--sus);color:#fff}
+.hs.done .n{background:var(--rlm)}.hs.done h3{color:var(--mut)}.hs p{margin:.2em 0 .7em}
+@media(max-width:600px){.hs{grid-template-columns:minmax(0,1fr)}.hs .n{width:40px;height:40px;font-size:18px}.stk{justify-items:start}}
+.leit{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+.lb{border:1px solid var(--line);border-radius:12px;padding:12px 10px;background:var(--card);display:grid;gap:2px}
+.lb b{font-size:28px;font-stretch:115%;font-variant-numeric:tabular-nums}.lb span{font-weight:700;font-size:14px}.lb em{font-style:normal;font-size:12.5px;color:var(--mut)}
+.lb.dom{background:light-dark(#e6f4f1,#10302b);border-color:var(--rlm)}
+@media(max-width:600px){.leit{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.conf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg label{display:flex;align-items:center;gap:6px;padding:0 12px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px}
+.seg input{accent-color:var(--sus)}.seg label:has(input:checked){background:var(--sus);color:#fff}
+.cloze{font:inherit;min-width:4em;border:0;border-bottom:2px solid var(--sus);background:light-dark(#eef4fb,#14243a);color:var(--ink);border-radius:4px 4px 0 0;cursor:pointer;padding:0 4px;white-space:pre}
+.cloze.shown{background:var(--hl);color:var(--hlink);border-color:var(--hlink);white-space:normal}
+.side .sideh{margin:16px 12px 4px;font-size:13px;font-weight:800;color:var(--mut)}
+.side a.niv{background:var(--hl);color:var(--hlink);margin-bottom:6px}
+@media(max-width:860px){.side .sideh{display:none}}
+.g100{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:340px}
+.sq{aspect-ratio:1;border:1px solid var(--line);background:var(--bg);border-radius:3px;cursor:pointer;padding:0}.sq.on{background:var(--sus);border-color:var(--sus)}
+.jchart{display:flex;align-items:flex-end;gap:8px;height:200px;margin:12px 0 4px;border-bottom:2px solid var(--line);position:relative;padding-top:24px}
+.jy{flex:1;display:flex;align-items:flex-end;gap:2px;height:100%;position:relative}.jy span{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:12px;color:var(--mut)}
+.jb{flex:1;border-radius:4px 4px 0 0;transition:height .25s}.jb.s{background:var(--sus)}.jb.c{background:var(--rlm)}
+.jt{position:absolute;top:0;left:0;margin:0}.jleg{margin-top:28px;font-size:14px}.k{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}.k.s{background:var(--sus)}.k.c{background:var(--rlm)}
+.tl{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
+@media(max-width:600px){.tl{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.tk{font:600 13px Archivo;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;display:grid;justify-items:center;align-content:center;gap:2px;padding:2px}
+.tk i{width:9px;height:9px;border-radius:50%;display:inline-block}.tk .d4{background:var(--sus)}.tk .d6{background:var(--rlm)}
+.tk.on{background:var(--hl);color:var(--hlink)}.tk.bad{border-color:var(--red)}
+.fbar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:10px 0;max-width:520px}.fbar i{height:40px;border-radius:4px;background:var(--line);display:block;transition:background .3s}.fbar i.a{background:var(--sus)}.fbar i.c{background:var(--const)}
+
+
+@media(max-width:860px){.hero,.split{grid-template-columns:minmax(0,1fr)}.side{display:flex;overflow-x:auto;gap:4px}.side a{flex:none}}
+@media(max-width:600px){.bar{grid-template-columns:6.5em minmax(0,1fr) 4em}.blocks{gap:4px}}
+@media(prefers-reduced-motion:no-preference){.q{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="top band">
+ <div class="wrap hero">
+  <div>
+   <p style="margin:0 0 8px;font-weight:650;color:#cfe0f5">PSS Ministério da Saúde · cargo 403 · Instituto Avalia</p>
+   <div class="big" id="dias">—</div>
+   <h1 style="color:#fff;margin-top:6px" id="diasTxt">dias para a prova de 17/01/2027</h1>
+   <p class="sub">Meta: 35 de 40 (70 pontos). Metade da nota está na Legislação do SUS. Eliminação abaixo de 40 pontos ou com zero em qualquer área.</p>
+   <div class="row"><button class="btn" style="background:#fff;color:var(--susd);border-color:#fff" id="goHoje">Começar a sessão de hoje</button><a class="btn ghost" style="color:#fff;border-color:#fff;text-decoration:none;display:inline-flex;align-items:center" href="#rlm">Raciocínio lógico</a></div>
+  </div>
+  <div>
+   <div class="blocks" id="blocks" aria-label="Distribuição das 40 questões"></div>
+   <div class="legend" id="legend"></div>
+  </div>
+ </div>
+</header>
+<nav class="tabs"><div class="wrap" id="tabs">
+ <a href="#hoje">Hoje</a><a href="#rlm">Raciocínio lógico</a><a href="#lei">Lei seca</a><a href="#treino">Treino Avalia</a><a href="#simulado">Simulado</a><a href="#erros">Caderno</a><a href="#painel">Diagnóstico</a><a href="#metodo">Método</a><a href="#fontes">Fontes</a>
+</div></nav>
+
+<main>
+<section class="view band" id="v-hoje"><div class="wrap" style="max-width:920px">
+ <div class="hhead" id="hojeHead"></div>
+ <ol class="hsteps" id="hojeSteps"></ol>
+ <div id="hojeBox"></div>
+</div></section>
+
+<!-- PAINEL -->
+<section class="view band" id="v-painel"><div class="wrap">
+ <h2>Diagnóstico: a banca cobra a letra da lei e troca uma palavra</h2>
+ <div class="grid2">
+  <div class="card"><h3>Como o Avalia monta a prova</h3>
+   <p>Nasceu de um desmembramento parcial do Instituto AOCP e herdou o modelo: múltipla escolha com 5 alternativas, uma correta, enunciado curto. Em legislação, reproduz o dispositivo e altera <mark>uma palavra, um prazo ou uma expressão</mark> para fabricar a errada.</p>
+   <p>O acervo próprio ainda é pequeno (cerca de 95 questões catalogadas no Gran). Use AOCP como banco complementar.</p></div>
+  <div class="card"><h3>Onde estão os pontos</h3>
+   <div class="bars" id="pesoBars"></div>
+   <p class="note">A Tabela 10.1 do edital tem erro de soma (Adm. e Const. 7,50; RLM 5,00). Acompanhe a retificação.</p></div>
+  <div class="card"><h3>Seu desempenho aqui</h3><div class="bars" id="myBars"></div><p class="note" id="myNote"></p></div>
+ </div>
+
+ <h2 style="margin-top:34px">Armadilhas de atualização: o texto mudou e a banca sabe</h2>
+ <div class="grid2" id="novidades"></div>
+
+ <h2 style="margin-top:34px">Como focar até 17/01</h2>
+ <div class="scroll"><table class="plan stack"><thead><tr><th>Prioridade</th><th>Bloco</th><th>Por quê</th><th>Horas</th></tr></thead><tbody id="planT"></tbody></table></div>
+ <div class="grid2" style="margin-top:20px">
+  <div class="card"><h3>Rotina de dia útil (2 h)</h3><p>60 min de lei seca com o marca-texto ligado · 45 min de Treino Avalia no mesmo trecho · 15 min no Caderno de erros. Nenhum dia sem SUS.</p></div>
+  <div class="card"><h3>Raciocínio lógico</h3><p>5 questões, aplicação direta. Prioridade: negações e equivalências, argumentos, contagem, probabilidade e conjuntos. Gere 10 por dia no laboratório até acertar 9.</p></div>
+  <div class="card"><h3>Regra de ouro</h3><p>Errou? A questão vai para o Caderno de erros com a palavra trocada em vermelho. Revise o caderno antes de qualquer conteúdo novo.</p></div>
+ </div>
+</div></section>
+
+<!-- RLM -->
+<section class="view band" id="v-rlm"><div class="wrap split">
+ <aside class="side" id="rlmSide"></aside>
+ <div><div class="lesson" id="rlmLesson"></div>
+  <div id="rlmGenBox" hidden><h3 style="margin-top:26px">Agora no estilo da banca</h3><div class="row"><button class="btn" id="rlmGen">Mais uma questão</button><span class="note">Geradas e corrigidas por código.</span></div></div>
+  <div id="rlmQ"></div></div>
+</div></section>
+
+<!-- LEI -->
+<section class="view band" id="v-lei"><div class="wrap">
+ <h2>Lei seca viva</h2>
+ <p class="note">Texto compilado do acervo <a href="https://github.com/ctresb/leis">ctresb/leis</a> (convertido de normas.leg.br e do Planalto). Não substitui o Diário Oficial: confira o link oficial de cada norma.</p>
+ <div class="lawbar" id="lawChips"></div>
+ <div class="row"><input type="search" id="lawSearch" placeholder="Buscar no texto (ex.: quadrimestre, paritária, 30 dias)" style="flex:1 1 280px"><div class="seg" role="radiogroup" aria-label="Modo de leitura"><label><input type="radio" name="lm" id="lm-limpo" value="limpo"> Texto limpo</label><label><input type="radio" name="lm" id="lm-marca" value="marca"> Marca-texto</label><label><input type="radio" name="lm" id="lm-lacuna" value="lacuna" checked> Lacunas</label></div></div><p class="note" id="clozeN"></p>
+ <div class="card" style="margin:16px 0"><h3 id="mapT">Mapa de prova</h3><ul class="map" id="mapL"></ul><p class="note" id="lawMeta"></p></div>
+ <div class="law" id="lawText"></div>
+</div></section>
+
+<!-- TREINO -->
+<section class="view band" id="v-treino"><div class="wrap" style="max-width:860px">
+ <h2>Treino Avalia: ache a palavra trocada</h2>
+ <p>Cada alternativa é um dispositivo real. As erradas têm uma palavra-trava alterada (prazo, percentual, competência, "deverá/poderá", "vedado"). O gabarito mostra o texto da lei e o ponto exato da troca.</p>
+ <div class="row"><select id="trSrc"></select><button class="btn" id="trGo">Nova questão</button></div>
+ <div id="trQ"></div>
+</div></section>
+
+<!-- SIMULADO -->
+<section class="view band" id="v-simulado"><div class="wrap" style="max-width:860px">
+ <h2>Simulado 35 questões</h2>
+ <p>5 de raciocínio lógico, 5 de Constitucional, 5 de Administrativo e 20 de SUS, na proporção estimada por norma (8.080: 7 · 7.508: 4 · LC 141: 4 · 8.142: 3 · 1.232: 2). Português fica fora deste laboratório: faça as 5 questões em material próprio. Tempo proporcional: 2 h 37 min.</p>
+ <div class="row"><button class="btn" id="simGo">Começar simulado</button><span class="timer" id="simTimer"></span><button class="btn ghost" id="simEnd" hidden>Entregar</button></div>
+ <div id="simBox"></div>
+</div></section>
+
+<!-- ERROS -->
+<section class="view band" id="v-erros"><div class="wrap" style="max-width:920px">
+ <h2>Caderno de erros com revisão espaçada</h2>
+ <p>Errou ou acertou no chute, a questão entra aqui na caixa 1 e volta amanhã. Acertou na revisão, sobe de caixa e demora mais para voltar. Errou, recomeça. Fica salvo só neste navegador.</p>
+ <div class="leit" id="leit"></div>
+ <div class="row" style="margin:14px 0"><button class="btn" id="errRedo">Revisar vencidas (<span id="errDue">0</span>)</button><button class="btn ghost" id="errClear">Limpar caderno</button></div>
+ <p class="note" id="calib"></p>
+ <div id="errList"></div>
+</div></section>
+
+<section class="view band" id="v-metodo"><div class="wrap">
+ <h2>Por que a plataforma é assim</h2>
+ <p style="max-width:70ch">Três etapas guiaram esta versão: o que a pesquisa diz sobre aprender e lembrar, o que os melhores produtos de estudo fazem na tela e onde a versão anterior falhava no uso. Cada decisão abaixo aponta para a evidência que a sustenta.</p>
+ <h3 style="margin-top:26px">1. Revisão de literatura</h3>
+ <div class="scroll"><table class="plan stack"><thead><tr><th>Princípio</th><th>O que a pesquisa mostra</th><th>Fonte</th><th>Onde aparece aqui</th></tr></thead><tbody id="litT"></tbody></table></div>
+ <h3 style="margin-top:26px">2. Referencial visual</h3>
+ <div class="grid2" id="refG"></div>
+ <h3 style="margin-top:26px">3. Design de UI e UX</h3>
+ <div class="grid2">
+  <div class="card"><h3>Para quem</h3><p>Economista que trabalha em horário integral e estuda cerca de 2 horas nos dias úteis e 4 no fim de semana, no computador e no celular. Prova objetiva em 17/01/2027 com 5 alternativas e eliminação por zerar uma área. Precisa reforçar raciocínio lógico e matemático partindo do básico.</p></div>
+  <div class="card"><h3>O que ele precisa resolver</h3><p>“Abrir e saber o que fazer, sem decidir.” “Não esquecer o que já estudou.” “Aprender RLM do zero sem vídeo longo.” “Treinar a pegadinha da banca na lei seca.”</p></div>
+  <div class="card"><h3>Fluxo de um dia</h3><p><b>1</b> Revisar vencidas → <b>2</b> um passo da trilha de lógica e um de matemática → <b>3</b> lei do dia em lacunas + 5 questões → <b>4</b> 10 questões intercaladas. Cada bloco marca ✓; a sequência de dias registra a constância.</p></div>
+  <div class="card"><h3>Sistema visual</h3><p>Vade-mécum anotado: papel branco, azul SUS para navegação, amarelo só nas palavras-trava, vermelho só em erro e correção, verde-azulado para a trilha. Archivo largo na interface, Literata no texto legal. Alvos de toque de 44 px, foco visível, tema claro e escuro.</p></div>
+ </div>
+ <h4 style="margin:22px 0 8px">Auditoria de usabilidade (heurísticas de Nielsen)</h4>
+ <div class="scroll"><table class="plan stack"><thead><tr><th>Heurística</th><th>Problema na versão 1</th><th>Solução na versão 2</th></tr></thead><tbody id="heurT"></tbody></table></div>
+ <h4 style="margin:22px 0 8px">Revisão de código</h4>
+ <div class="scroll"><table class="plan stack"><thead><tr><th>Ponto</th><th>O que estava</th><th>O que mudou</th></tr></thead><tbody id="codeT"></tbody></table></div>
+</div></section>
+
+<!-- FONTES -->
+<section class="view band" id="v-fontes"><div class="wrap" style="max-width:900px">
+ <h2>Fontes e o que conferir</h2>
+ <div id="fontesBox"></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Laboratório 403 · lei seca capturada em out/2026 · questões geradas a partir do texto legal. Conferir retificações do edital em avalia.org.br.</div></footer>
+
+<script>
+{
+/* ---------- util ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>Number(n).toLocaleString('pt-BR');
+const LET='ABCDE';
+const AREAS={SUS:['Legislação do SUS','--sus',20],PORT:['Português','--port',5],ADM:['Dir. Administrativo','--adm',5],CONST:['Dir. Constitucional','--const',5],RLM:['Raciocínio lógico','--rlm',5]};
+let store={stats:{},erros:[]};
+try{store=Object.assign(store,JSON.parse(localStorage.getItem('lab403')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('lab403',JSON.stringify(store))}catch(e){}};
+
+/* ---------- painel ---------- */
+const prova=new Date('2027-01-17T13:00:00-03:00');
+const d=Math.max(0,Math.ceil((prova-new Date())/864e5));
+$('#dias').textContent=d;$('#diasTxt').textContent=(d===1?'dia':'dias')+' para a prova de 17/01/2027';
+$('#blocks').innerHTML=['SUS','PORT','ADM','CONST','RLM'].flatMap(k=>Array(AREAS[k][2]).fill(`<i style="--c:var(${AREAS[k][1]})" title="${AREAS[k][0]}"></i>`)).join('');
+$('#legend').innerHTML=Object.values(AREAS).map(a=>`<span><b style="--c:var(${a[1]})"></b>${a[0]} · ${a[2]} q · ${a[2]*2} pts</span>`).join('');
+$('#pesoBars').innerHTML=Object.values(AREAS).map(a=>`<div class="bar"><span>${a[0]}</span><div class="tr"><span style="width:${a[2]/20*100}%;--c:var(${a[1]})"></span></div><em>${a[2]*2} pts</em></div>`).join('');
+function drawMine(){
+ const rows=Object.entries(AREAS).filter(([k])=>k!=='PORT').map(([k,a])=>{const s=store.stats[k]||{ok:0,n:0};const p=s.n?Math.round(s.ok/s.n*100):0;return `<div class="bar"><span>${a[0]}</span><div class="tr"><span style="width:${p}%;--c:var(${a[1]})"></span></div><em>${s.n?p+'%':'—'}</em></div>`});
+ $('#myBars').innerHTML=rows.join('');
+ const tot=Object.values(store.stats).reduce((t,s)=>t+s.n,0);
+ $('#myNote').textContent=tot?`${tot} questões respondidas neste navegador. Meta: 88% em SUS e 80% nas demais.`:'Responda questões para ver a taxa de acerto por área.';
+}
+drawMine();
+const NOV=[
+ ['CF, art. 198, IV','EC 140/2026 incluiu a diretriz de atuação obrigatória e permanente de agentes comunitários de saúde e de combate às endemias.','cf','Art. 198.'],
+ ['Lei 8.080, art. 6º','Lei 15.471/2026 colocou no campo de atuação do SUS o desenvolvimento produtivo e a inovação do Complexo Econômico-Industrial da Saúde (Ceis) e definiu o Ceis no § 6º.','l8080','Art. 6º'],
+ ['Lei 8.745, art. 9º, III','Lei 15.367/2026 reescreveu o prazo de recontratação (24 meses) e criou exceções e os §§ 1º e 2º. Cai direto no seu contrato temporário.','l8745','Art. 9º'],
+ ['LC 141, art. 5º × CF, art. 198, § 2º, I','O art. 5º da LC fala em valor empenhado + variação do PIB; a CF (EC 86/2015) fixa para a União no mínimo 15% da receita corrente líquida. Se a questão pedir “segundo a Constituição”, vale a CF.','lc141','Art. 5º'],
+ ['Decreto 1.232, art. 3º-A','Incluído pelo Decreto 12.218/2024: margens de preferência da CICS nas compras com recursos do FNS. O acervo traz o texto original; o artigo foi inserido aqui a partir do decreto alterador.','d1232','Art. 3º-A'],
+ ['Lei 8.080, arts. 26-A a 26-H','Telessaúde (Título III-A, Lei 14.510/2022). Bloco novo, literal e fácil de virar questão.','l8080','Art. 26-A.']];
+$('#novidades').innerHTML=NOV.map(n=>`<div class="card"><span class="tag new">texto alterado</span><h3>${n[0]}</h3><p>${n[1]}</p><button class="btn sm ghost" data-goto="${n[2]}|${n[3]}">Ler o dispositivo</button></div>`).join('');
+const PLAN=[['1','Lei 8.142','Curta, literal, cai quase certo: conselhos, conferências, repasse, 70% aos municípios','5'],['2','Lei 8.080','Maior norma e maior incidência estimada (≈7 questões): princípios, competências, financiamento','28'],['3','CF, arts. 196 a 200','Ponte entre Constitucional e SUS; art. 198 mudou em 2026','4'],['4','Decreto 7.508','Definições do art. 2º, regiões, portas de entrada, RENASES, RENAME, COAP (≈4)','12'],['5','LC 141','Mínimos, fundo de saúde, rateio, transparência, fiscalização (≈4). Liga às atribuições do 403','14'],['6','Decreto 1.232','12 artigos (≈2 questões): o melhor ponto por hora da prova','4'],['7','Adm.: 8.745 (arts. 8º–12), 13.460, Decreto 9.094','Normas curtas; 8.745 foi alterada em 2026','10'],['8','Lei 8.112','Provimento, posse, deveres, proibições, penalidades','8'],['9','Constitucional geral','Arts. 1º–5º, direitos sociais, nacionalidade, organização do Estado, art. 37','16'],['10','RLM','Manutenção diária com o gerador; meta 4 de 5','10']];
+$('#planT').innerHTML=PLAN.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td class="n">${r[3]} h</td></tr>`).join('');
+
+/* ---------- registro de respostas ---------- */
+function record(q,ok){
+ const s=store.stats[q.area]||(store.stats[q.area]={ok:0,n:0});s.n++;if(ok)s.ok++;store.days[today()]=1;
+ if(!ok)addCard(q,'erro');save();drawMine();
+}
+/* q: {area,src,stem,prem?,opts:[html],ans,expl:html} */
+function renderQ(q,box,opt={}){
+ const el=document.createElement('div');el.className='q';
+ el.innerHTML=`<div class="meta">${esc(q.src)}</div>${q.prem?`<div class="prem">${q.prem}</div>`:''}<div class="stem">${q.stem}</div>`+q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="L">${LET[i]})</span><span class="tx">${o}</span></button>`).join('')+`<div class="fb" hidden></div>`;
+ el.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||el.dataset.done)return;
+  const i=+b.dataset.i;q.chosen=i;
+  if(opt.exam){el.querySelectorAll('.opt').forEach(x=>x.classList.remove('pick'));b.classList.add('pick');return}
+  el.dataset.done=1;
+  const ok=reveal(el,q,i,!opt.noRecord);if(!opt.noConf&&!opt.noRecord)confUI(el,q,ok);if(opt.onAnswer)opt.onAnswer(ok)});
+ box.appendChild(el);return el;
+}
+function reveal(el,q,i,rec=true){
+ el.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;x.classList.remove('ok','pick');if(j===q.ans)x.classList.add('ok');else if(j===i)x.classList.add('no')});
+ const ok=i===q.ans;const fb=el.querySelector('.fb');fb.hidden=false;
+ fb.innerHTML=`<p class="verd ${ok?'y':'n'}">${i==null?'Não respondida.':ok?'Certo.':'Errado.'} Gabarito: ${LET[q.ans]}.</p>${q.expl}`;
+ if(rec&&i!=null)record(q,ok);return ok;
+}
+
+/* ---------- lógica: fórmulas ---------- */
+const A=v=>({op:'at',v}),N=a=>({op:'not',a}),B=(op,a,b)=>({op,a,b});
+function ev(f,e){switch(f.op){case'at':return e[f.v];case'not':return!ev(f.a,e);case'and':return ev(f.a,e)&&ev(f.b,e);case'or':return ev(f.a,e)||ev(f.b,e);case'imp':return!ev(f.a,e)||ev(f.b,e);case'iff':return ev(f.a,e)===ev(f.b,e);case'xor':return ev(f.a,e)!==ev(f.b,e)}}
+const VARS=['p','q','r'];
+function rows(n){const r=[];for(let m=0;m<(1<<n);m++){const e={};VARS.slice(0,n).forEach((v,i)=>e[v]=!(m>>(n-1-i)&1));r.push(e)}return r}
+const sig=(f,n=3)=>rows(n).map(e=>ev(f,e)?1:0).join('');
+const SYM={and:'∧',or:'∨',imp:'→',iff:'↔',xor:'⊻'};
+function sym(f,top=true){if(f.op==='at')return f.v;if(f.op==='not')return '~'+sym(f.a,false);const s=sym(f.a,false)+' '+SYM[f.op]+' '+sym(f.b,false);return top?s:'('+s+')'}
+const ATOMS=[['Ana estuda','Ana não estuda'],['o plano de saúde é aprovado','o plano de saúde não é aprovado'],['o conselho fiscaliza','o conselho não fiscaliza'],['chove','não chove'],['Pedro viaja','Pedro não viaja'],['o recurso é repassado','o recurso não é repassado'],['Carla é aprovada','Carla não é aprovada'],['o relatório é entregue','o relatório não é entregue'],['o servidor é estável','o servidor não é estável'],['a meta é cumprida','a meta não é cumprida'],['o fundo é criado','o fundo não é criado']];
+function atomSet(){return shuf(ATOMS).slice(0,3).map(a=>Math.random()<.3?[a[1],a[0]]:a)}
+function lit(f,T){if(f.op==='at')return T[f.v][0];if(f.op==='not'&&f.a.op==='at')return T[f.a.v][1];return '('+txt(f,T)+')'}
+function txt(f,T){const a=()=>lit(f.a,T),b=()=>lit(f.b,T);switch(f.op){case'at':case'not':return lit(f,T);case'and':return `${a()} e ${b()}`;case'or':return `${a()} ou ${b()}`;case'imp':return `se ${a()}, então ${b()}`;case'iff':return `${a()} se, e somente se, ${b()}`;case'xor':return `ou ${a()}, ou ${b()}`}}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const T=(f,Ts)=>cap(txt(f,Ts))+'.';
+function pool2(){const o=[];for(const op of['and','or','imp','iff','xor'])for(const x of[A('p'),N(A('p'))])for(const y of[A('q'),N(A('q'))]){o.push(B(op,x,y));if(op==='imp')o.push(B(op,y,x))}return o}
+function ttTable(fs,n,labels){const R=rows(n);return `<table class="tt"><tr>${VARS.slice(0,n).map(v=>`<th>${v}</th>`).join('')}${fs.map((f,i)=>`<th>${labels?labels[i]:sym(f)}</th>`).join('')}</tr>${R.map(e=>`<tr>${VARS.slice(0,n).map(v=>`<td class="${e[v]?'V':'F'}">${e[v]?'V':'F'}</td>`).join('')}${fs.map(f=>{const v=ev(f,e);return `<td class="${v?'V':'F'}">${v?'V':'F'}</td>`}).join('')}</tr>`).join('')}</table>`}
+function build5(correct,dist,key){const seen=new Set([key(correct)]),out=[];for(const d of dist){const k=key(d);if(!seen.has(k)){seen.add(k);out.push(d)}if(out.length===4)break}if(out.length<4)return null;const all=shuf([correct,...out]);return{all,ans:all.indexOf(correct)}}
+
+const RL={};
+/* negação e equivalência */
+RL.neg=()=>{const Ts={p:0,q:0};const at=atomSet();Ts.p=at[0];Ts.q=at[1];
+ const op=pick(['and','or','imp','imp','iff']);const X=B(op,Math.random()<.25?N(A('p')):A('p'),Math.random()<.25?N(A('q')):A('q'));
+ const target=N(X),ts=sig(target,2);const P=pool2();
+ const pref={and:'or',or:'and',imp:'and',iff:'xor'}[op];
+ const cor=shuf(P.filter(f=>sig(f,2)===ts)).sort((a,b)=>(b.op===pref)-(a.op===pref))[0];
+ const used=new Set([ts]);const dist=[];
+ for(const f of shuf(P).sort((a,b)=>((b.op===pref)+(b.op===op))-((a.op===pref)+(a.op===op)))){const s=sig(f,2);if(!used.has(s)){used.add(s);dist.push(f)}}
+ const r=build5(cor,dist.slice(0,4),f=>sig(f,2));
+ return{area:'RLM',src:'RLM · Negação de proposições compostas',stem:`A negação lógica da proposição “${T(X,Ts).slice(0,-1)}” é:`,opts:r.all.map(f=>esc(T(f,Ts))),ans:r.ans,
+  expl:`<p>Em símbolos: <span class="f">~(${sym(X)})</span> ≡ <span class="f">${sym(cor)}</span>. ${{and:'De Morgan: nega as duas e troca “e” por “ou”.',or:'De Morgan: nega as duas e troca “ou” por “e”.',imp:'Negação da condicional: mantém a primeira E nega a segunda (p ∧ ~q). Não vira outra condicional.',iff:'A bicondicional é negada pela disjunção exclusiva (“ou…, ou…”), ou por p ↔ ~q.'}[op]}</p><p>Confira na tabela: a coluna da resposta é o inverso exato da original.</p>${ttTable([X,cor],2)}`}};
+RL.eq=()=>{const at=atomSet();const Ts={p:at[0],q:at[1]};
+ const op=pick(['imp','imp','imp','or','iff']);const X=B(op,Math.random()<.3?N(A('p')):A('p'),Math.random()<.3?N(A('q')):A('q'));const ts=sig(X,2);const P=pool2();
+ const same=(f)=>f.op===X.op&&sym(f.a)===sym(X.a)&&sym(f.b)===sym(X.b);
+ const cands=shuf(P.filter(f=>sig(f,2)===ts&&!same(f)&&!(X.op!=='imp'&&f.op===X.op&&sym(f.a)===sym(X.b))));
+ const cor=cands[0];const used=new Set([ts]);const dist=[];
+ for(const f of shuf(P).sort((a,b)=>(b.op===X.op)-(a.op===X.op))){const s=sig(f,2);if(!used.has(s)){used.add(s);dist.push(f)}}
+ const r=build5(cor,dist,f=>sig(f,2));
+ return{area:'RLM',src:'RLM · Equivalências lógicas',stem:`Uma proposição logicamente equivalente a “${T(X,Ts).slice(0,-1)}” é:`,opts:r.all.map(f=>esc(T(f,Ts))),ans:r.ans,
+  expl:`<p><span class="f">${sym(X)}</span> ≡ <span class="f">${sym(cor)}</span>. Equivalências da condicional que a banca usa: <span class="f">p → q ≡ ~q → ~p ≡ ~p ∨ q</span>. Armadilha clássica: <span class="f">q → p</span> (recíproca) e <span class="f">~p → ~q</span> (inversa) <b>não</b> são equivalentes.</p>${ttTable([X,cor],2)}`}};
+/* quantificadores */
+RL.quant=()=>{const S=pick([['servidor','pontual'],['médico','plantonista'],['analista','economista'],['conselheiro','usuário do SUS'],['candidato','aprovado']]);const [a,b]=S;
+ const t=pick([0,1,2,3]);
+ const F={todo:`Todo ${a} é ${b}`,algNao:`Algum ${a} não é ${b}`,nenhum:`Nenhum ${a} é ${b}`,alg:`Algum ${a} é ${b}`,todoNao:`Todo ${a} não é ${b}`,nenhumNao:`Nenhum ${a} não é ${b}`,exNao:`Existe ${a} que não é ${b}`,naoAlg:`Não existe ${a} que seja ${b}`};
+ const C=[[F.todo,F.algNao,[F.nenhum,F.alg,F.todoNao,`Todo ${b} é ${a}`],'“Todo A é B” é negado por “Algum A não é B” (basta um contraexemplo). “Nenhum A é B” é o contrário, não a negação.'],
+  [F.nenhum,F.alg,[F.todo,F.algNao,F.nenhumNao,`Nenhum ${b} é ${a}`],'“Nenhum A é B” é negado por “Algum A é B”: um único A que seja B derruba o “nenhum”.'],
+  [F.alg,F.nenhum,[F.algNao,F.todo,`Algum ${b} não é ${a}`,F.exNao],'“Algum A é B” é negado por “Nenhum A é B”. “Algum A não é B” pode ser verdadeira junto com a original.'],
+  [F.algNao,F.todo,[F.alg,F.nenhum,F.naoAlg,`Todo ${b} é ${a}`],'“Algum A não é B” é negado por “Todo A é B”.']][t];
+ const all=shuf([C[1],...C[2]]);return{area:'RLM',src:'RLM · Lógica de primeira ordem',stem:`A negação de “${C[0]}” é:`,opts:all.map(esc),ans:all.indexOf(C[1]),expl:`<p>${C[3]}</p><p>Quadro: Todo ↔ Algum…não · Nenhum ↔ Algum…é.</p>`}};
+/* tabela-verdade */
+RL.tt=()=>{const n=pick([2,3,3]);const L=v=>Math.random()<.35?N(A(v)):A(v);const ops=['and','or','imp','iff'];
+ const f=n===2?B(pick(ops),B(pick(ops),L('p'),L('q')),L('p')):(Math.random()<.5?B(pick(ops),B(pick(ops),L('p'),L('q')),L('r')):B(pick(ops),L('p'),B(pick(ops),L('q'),L('r'))));
+ const c=sig(f,n).split('').filter(x=>x==='1').length;const tot=1<<n;
+ const cand=shuf([...Array(tot+1).keys()].filter(x=>x!==c)).sort((a,b)=>Math.abs(a-c)-Math.abs(b-c)).slice(0,4);
+ const all=shuf([c,...cand]);
+ return{area:'RLM',src:'RLM · Tabela-verdade',stem:`A tabela-verdade da proposição <span class="f">${sym(f)}</span> tem ${tot} linhas. Em quantas delas a proposição é verdadeira?`,opts:all.map(x=>String(x)),ans:all.indexOf(c),
+  expl:`<p>Com ${n} proposições simples a tabela tem 2<sup>${n}</sup> = ${tot} linhas. Resolva de dentro para fora; lembre que a condicional só é falsa em V → F e a bicondicional é verdadeira quando os valores são iguais.</p>${ttTable(f.a.op==='at'||f.a.op==='not'?[f.b,f]:[f.a,f],n,[sym(f.a.op==='at'||f.a.op==='not'?f.b:f.a),'resultado'])}`}};
+/* argumentos */
+RL.arg=()=>{const at=atomSet();const Ts={p:at[0],q:at[1],r:at[2]};const p=A('p'),q=A('q'),r=A('r');
+ const tpl=pick([[[B('imp',p,q),p],2,'modus ponens'],[[B('imp',p,q),N(q)],2,'modus tollens: negar o consequente obriga a negar o antecedente'],[[B('or',p,q),N(p)],2,'silogismo disjuntivo: numa disjunção, eliminada uma, sobra a outra'],[[B('imp',p,q),B('imp',q,r),N(r)],3,'encadeamento + modus tollens: ~r derruba q, que derruba p'],[[B('or',p,q),B('imp',p,r),B('imp',q,r)],3,'dilema construtivo: qualquer caminho leva a r'],[[B('iff',p,q),N(q)],2,'na bicondicional os valores andam juntos']]);
+ const [prem,n,why]=tpl;const R=rows(n);const P=R.filter(e=>prem.every(f=>ev(f,e)));
+ const V=VARS.slice(0,n);const base=[];V.forEach(v=>{base.push(A(v),N(A(v)))});let pool=[...base];const av=f=>f.v||f.a.v;
+ for(const op of['and','or','imp'])for(const x of base)for(const y of base){if(av(x)!==av(y))pool.push(B(op,x,y))}
+ pool=pool.filter(f=>{const s=sig(f,n);return s.includes('0')&&s.includes('1')&&!prem.some(pp=>sig(pp,n)===s)});
+ const valid=pool.filter(f=>P.every(e=>ev(f,e))),inval=pool.filter(f=>!P.every(e=>ev(f,e)));
+ const cor=valid.sort((a,b)=>(a.op==='at'||a.op==='not'?0:1)-(b.op==='at'||b.op==='not'?0:1))[0];
+ const r5=build5(cor,shuf(inval).sort((a,b)=>((a.op==='at'||a.op==='not')?0:1)-((b.op==='at'||b.op==='not')?0:1)+(Math.random()-.5)),f=>sig(f,n));
+ return{area:'RLM',src:'RLM · Lógica de argumentação',prem:prem.map((f,i)=>`P${i+1}: ${esc(T(f,Ts))}`).join('<br>'),stem:'Considerando verdadeiras as premissas acima, conclui-se corretamente que:',opts:r5.all.map(f=>esc(T(f,Ts))),ans:r5.ans,
+  expl:`<p>Em símbolos: ${prem.map(f=>`<span class="f">${sym(f)}</span>`).join(' ; ')} ⊢ <span class="f">${sym(cor)}</span>. Regra: ${why}.</p><p>Teste pelo método da conclusão falsa: suponha a alternativa falsa e veja se todas as premissas podem ser verdadeiras; se puderem, o argumento é inválido.</p>`}};
+/* contagem */
+const fact=n=>n<=1?1:n*fact(n-1),Ar=(n,k)=>fact(n)/fact(n-k),Cb=(n,k)=>Ar(n,k)/fact(k);
+function numQ(src,stem,c,dists,expl,f=fmt){const seen=new Set([c]),o=[];for(const x of dists)if(x>0&&Number.isFinite(x)&&!seen.has(x)){seen.add(x);o.push(x)}let k=1;while(o.length<4){const x=c+k*(k%2?1:-1)*Math.max(1,Math.round(c*.1));k++;if(x>0&&!seen.has(x)){seen.add(x);o.push(x)}}const all=shuf([c,...o.slice(0,4)]);return{area:'RLM',src,stem,opts:all.map(f),ans:all.indexOf(c),expl}}
+RL.cont=()=>{const t=rnd(5);
+ if(t===0){const n=6+rnd(5),k=2+rnd(3);return numQ('RLM · Análise combinatória',`Um conselho de saúde tem ${n} membros. De quantas maneiras se pode formar uma comissão de ${k} membros?`,Cb(n,k),[Ar(n,k),n**k,Cb(n,k-1),n*k,fact(k)],`<p>A ordem não importa (comissão): combinação. C(${n},${k}) = ${n}! / (${k}! · ${n-k}!) = <b>${fmt(Cb(n,k))}</b>. Se fossem cargos distintos, seria arranjo: ${fmt(Ar(n,k))}.</p>`)}
+ if(t===1){const n=6+rnd(5);return numQ('RLM · Análise combinatória',`Entre ${n} servidores serão escolhidos um coordenador, um vice e um secretário, sem acúmulo de funções. Quantas escolhas são possíveis?`,Ar(n,3),[Cb(n,3),n**3,3*n,Ar(n,2),fact(n)/2],`<p>Cargos distintos: a ordem importa. Princípio multiplicativo: ${n} × ${n-1} × ${n-2} = <b>${fmt(Ar(n,3))}</b>.</p>`)}
+ if(t===2){const k=3+rnd(3),rep=Math.random()<.5;const c=rep?10**k:Ar(10,k);return numQ('RLM · Princípio fundamental da contagem',`Uma senha tem ${k} dígitos (0 a 9)${rep?'':', todos distintos'}. Quantas senhas são possíveis?`,c,[rep?Ar(10,k):10**k,Cb(10,k),9*10**(k-1),10*k,9**k],`<p>${rep?`Cada posição tem 10 opções: 10<sup>${k}</sup> = <b>${fmt(c)}</b>.`:`Sem repetição: ${[...Array(k)].map((_,i)=>10-i).join(' × ')} = <b>${fmt(c)}</b>.`}</p>`)}
+ if(t===3){const W=pick([['SAUDE',[]],['BRASILIA',[2,2]],['CONCURSO',[2,2]],['CONSELHO',[2]],['PROVA',[]],['GESTOR',[]],['ANALISTA',[3]]]);const n=W[0].length;const div=W[1].reduce((a,b)=>a*fact(b),1);const c=fact(n)/div;
+  return numQ('RLM · Permutação com repetição',`Quantos anagramas tem a palavra ${W[0]}?`,c,[fact(n),fact(n)/2,fact(n-1),c*2,fact(n)/(div*2)],`<p>${n} letras${W[1].length?` com repetições (${W[1].map(x=>x+'!').join(' · ')})`:' distintas'}: ${n}!${W[1].length?' / ('+W[1].map(x=>x+'!').join(' · ')+')':''} = <b>${fmt(c)}</b>.</p>`)}
+ const n=5+rnd(3);const c=2*fact(n-1);return numQ('RLM · Permutação',`${n} pessoas, entre elas Ana e Bruno, vão se sentar em fila. Em quantas ordens Ana e Bruno ficam lado a lado?`,c,[fact(n),fact(n-1),fact(n)-c,4*fact(n-2),2*fact(n)],`<p>Trate o par como um bloco: (${n-1})! arrumações dos blocos × 2! dentro do par = 2 × ${fmt(fact(n-1))} = <b>${fmt(c)}</b>.</p>`)};
+/* probabilidade */
+const gcd=(a,b)=>b?gcd(b,a%b):a;const fr=(a,b)=>{const g=gcd(a,b);return[a/g,b/g]};const fs=x=>x[1]===1?String(x[0]):`${x[0]}/${x[1]}`;
+function frQ(src,stem,c,ds,expl){const val=x=>x[0]/x[1];const seen=new Set([fs(c)]),o=[];for(const d of ds){const x=fr(d[0],d[1]);if(val(x)>0&&val(x)<=1&&!seen.has(fs(x))){seen.add(fs(x));o.push(x)}}let k=2;while(o.length<4){const x=fr(c[0],c[1]*k);k++;if(!seen.has(fs(x))){seen.add(fs(x));o.push(x)}}const all=shuf([c,...o.slice(0,4)]);return{area:'RLM',src,stem,opts:all.map(fs),ans:all.indexOf(c),expl}}
+RL.prob=()=>{const t=rnd(3);
+ if(t===0){const r=3+rnd(4),b=2+rnd(5),N_=r+b;const c=fr(r*(r-1),N_*(N_-1));return frQ('RLM · Probabilidade',`Uma urna tem ${r} bolas vermelhas e ${b} azuis. Retiram-se 2 bolas, sem reposição. A probabilidade de as duas serem vermelhas é:`,c,[[r*r,N_*N_],[r,N_],[r-1,N_-1],[2*r,N_*N_-N_],[b*(b-1),N_*(N_-1)],[r*b,N_*(N_-1)]],`<p>Eventos sucessivos sem reposição: (${r}/${N_}) × (${r-1}/${N_-1}) = ${r*(r-1)}/${N_*(N_-1)} = <b>${fs(c)}</b>. Com reposição seria (${r}/${N_})².</p>`)}
+ if(t===1){const s=pick([4,5,6,7,8,9,10]);const k=6-Math.abs(7-s);const c=fr(k,36);return frQ('RLM · Probabilidade',`Dois dados honestos são lançados. A probabilidade de a soma ser ${s} é:`,c,[[k,12],[1,6],[k,11],[k+1,36],[k-1,36],[1,s]],`<p>Espaço amostral: 6 × 6 = 36. Pares com soma ${s}: ${k}. Probabilidade ${k}/36 = <b>${fs(c)}</b>.</p>`)}
+ const n=3+rnd(3);const c=fr(2**n-1,2**n);return frQ('RLM · Probabilidade',`Uma moeda honesta é lançada ${n} vezes. A probabilidade de sair pelo menos uma cara é:`,c,[[1,2**n],[n,2**n],[1,2],[2**n-2,2**n],[n,2*n]],`<p>Use o complementar: P(nenhuma cara) = (1/2)<sup>${n}</sup> = 1/${2**n}. Logo P(pelo menos uma) = 1 − 1/${2**n} = <b>${fs(c)}</b>.</p>`)};
+/* conjuntos */
+function venn2(a,ab,b,none){return `<svg class="venn" viewBox="0 0 320 170" role="img" aria-label="Diagrama de Venn"><rect x="2" y="2" width="316" height="166" rx="10" fill="none" stroke="currentColor" opacity=".3"/><circle cx="120" cy="85" r="62" fill="var(--sus)" fill-opacity=".18" stroke="var(--sus)"/><circle cx="200" cy="85" r="62" fill="var(--rlm)" fill-opacity=".18" stroke="var(--rlm)"/><text x="88" y="90" font-size="18" fill="currentColor" text-anchor="middle">${a}</text><text x="160" y="90" font-size="18" fill="currentColor" text-anchor="middle">${ab}</text><text x="232" y="90" font-size="18" fill="currentColor" text-anchor="middle">${b}</text><text x="292" y="158" font-size="15" fill="currentColor" text-anchor="end">fora: ${none}</text></svg>`}
+RL.conj=()=>{if(Math.random()<.6){const x=5+rnd(20),oa=10+rnd(30),ob=10+rnd(30),no=rnd(15)+1;const a=oa+x,b=ob+x,Nn=oa+ob+x+no;const ask=pick(['none','oa','one']);
+  const c={none:no,oa:oa,one:oa+ob}[ask];const st={none:'quantos não usam nenhum dos dois',oa:'quantos usam apenas o aplicativo',one:'quantos usam exatamente um dos dois'}[ask];
+  return numQ('RLM · Conjuntos',`Em uma pesquisa com ${Nn} usuários, ${a} usam o aplicativo do SUS, ${b} usam o portal e ${x} usam ambos. Determine ${st}.`,c,[Nn-a-b,a+b-x,a-x+no,x+no,Nn-a,b-x,a,oa+ob+x],`<p>Comece pela interseção (${x}) e desconte: só aplicativo = ${a} − ${x} = ${oa}; só portal = ${b} − ${x} = ${ob}; nenhum = ${Nn} − (${oa}+${ob}+${x}) = ${no}. Resposta: <b>${c}</b>.</p>${venn2(oa,x,ob,no)}`)}
+ const g=()=>1+rnd(12);const R={a:g(),b:g(),c:g(),ab:g(),ac:g(),bc:g(),abc:1+rnd(6),no:g()};const A_=R.a+R.ab+R.ac+R.abc,B_=R.b+R.ab+R.bc+R.abc,C_=R.c+R.ac+R.bc+R.abc,AB=R.ab+R.abc,AC=R.ac+R.abc,BC=R.bc+R.abc;const U=A_+B_+C_-AB-AC-BC+R.abc;const Nn=U+R.no;
+ return numQ('RLM · Conjuntos',`Num grupo de ${Nn} pessoas: ${A_} leram a Lei A, ${B_} a Lei B, ${C_} a Lei C; ${AB} leram A e B, ${AC} A e C, ${BC} B e C, e ${R.abc} leram as três. Quantas não leram nenhuma das três?`,R.no,[Nn-(A_+B_+C_),Nn-(A_+B_+C_-AB-AC-BC),U,R.no+R.abc,Nn-U-R.abc,R.abc],`<p>|A∪B∪C| = ${A_}+${B_}+${C_} − ${AB} − ${AC} − ${BC} + ${R.abc} = ${U}. Nenhuma: ${Nn} − ${U} = <b>${R.no}</b>. Erro típico: esquecer de somar de volta a interseção tripla.</p>`)};
+/* sequências e aritmética */
+RL.seq=()=>{const t=rnd(5);
+ if(t===0){const a=2+rnd(20),r=2+rnd(9);const s=[0,1,2,3,4].map(i=>a+i*r);const c=a+5*r;return numQ('RLM · Sequências',`Qual o próximo termo: ${s.join(', ')}, …?`,c,[c+r,c-1,c+1,s[4]*2,c-r+1],`<p>Diferença constante ${r} (PA): ${s[4]} + ${r} = <b>${c}</b>.</p>`)}
+ if(t===1){const a=1+rnd(4),q=2+rnd(2);const s=[0,1,2,3].map(i=>a*q**i);const c=a*q**4;return numQ('RLM · Sequências',`Qual o próximo termo: ${s.join(', ')}, …?`,c,[c+q,s[3]+q,c*q,c-a,s[3]*2+1],`<p>Razão ${q} (PG): ${s[3]} × ${q} = <b>${fmt(c)}</b>.</p>`)}
+ if(t===2){const x=2+rnd(6),y=1+rnd(x-1);let v=1+rnd(9);const s=[v];for(let i=0;i<6;i++){v=i%2?v-y:v+x;s.push(v)}const c=v+x;return numQ('RLM · Sequências',`Observe o padrão e indique o próximo termo: ${s.join(', ')}, …`,c,[v-y,c+1,c-1,v+x+y,v*2],`<p>Alterna +${x} e −${y}. Depois de ${v}, soma ${x}: <b>${c}</b>.</p>`)}
+ if(t===3){const x=pick([10,20,25,30,40,50]),y=pick([10,20,25,30,40]);const net=Math.round(((1+x/100)*(1-y/100)-1)*1e4)/100;const f=n=>(n>0?'aumento de ':n<0?'redução de ':'')+String(Math.abs(n)).replace('.',',')+'%';const ds=[x-y,x+y,net+1,-net,Math.round((x-y)/2*100)/100,net-2];const seen=new Set([f(net)]),o=[];for(const v of ds){if(!seen.has(f(v))){seen.add(f(v));o.push(v)}}const all=shuf([net,...o.slice(0,4)]);
+  return{area:'RLM',src:'RLM · Porcentagem',stem:`Um repasse sofre aumento de ${x}% e, em seguida, redução de ${y}%. Em relação ao valor inicial, houve:`,opts:all.map(f),ans:all.indexOf(net),expl:`<p>Fatores multiplicam: ${String(1+x/100).replace('.',',')} × ${String(1-y/100).replace('.',',')} = ${String(Math.round((1+x/100)*(1-y/100)*1e4)/1e4).replace('.',',')}. Variação: <b>${f(net)}</b>. Nunca some ou subtraia os percentuais.</p>`}}
+ const a=rnd(9)+1,b=rnd(9)+1,c=rnd(9)+1,dd=rnd(9)+1;const det=a*dd-b*c;
+ return numQ('RLM · Matrizes',`O determinante da matriz [[${a}, ${b}], [${c}, ${dd}]] é:`,det,[a*dd+b*c,b*c-a*dd,a+dd,a*b-c*dd,a*c-b*dd],`<p>Diagonal principal menos secundária: ${a}·${dd} − ${b}·${c} = <b>${det}</b>.</p>`,x=>String(x))};
+
+const GEN={tt:RL.tt,neg:RL.neg,eq:RL.eq,arg:RL.arg,quant:RL.quant,cont:RL.cont,prob:RL.prob,conj:RL.conj,seq:RL.seq};
+/* ---------- TRILHA DE RACIOCÍNIO LÓGICO (do zero) ---------- */
+let TP={};try{TP=JSON.parse(localStorage.getItem('lab403trilha')||'{}')}catch(e){}
+const saveTP=()=>{try{localStorage.setItem('lab403trilha',JSON.stringify(TP))}catch(e){}};
+const VF=b=>b?'<b class="cV">V</b>':'<b class="cF">F</b>';
+function say(box,msg,ok){let f=box.querySelector(':scope > .say');if(!f){f=document.createElement('p');f.className='say';box.appendChild(f)}f.className='say '+(ok===true?'y':ok===false?'n':'');f.innerHTML=msg}
+/* arrastar com o dedo ou o mouse; tocar na peça e depois no alvo também funciona */
+function dnd(root,onDrop){let sel=null;
+ root.addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('used')||!root.contains(t))return;e.preventDefault();
+  const r=t.getBoundingClientRect(),g=t.cloneNode(true);g.classList.add('ghost');g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;pointer-events:none;z-index:60;margin:0`;
+  let moved=false;const sx=e.clientX,sy=e.clientY;let over=null;
+  const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.hypot(dx,dy)>6){moved=true;document.body.appendChild(g);t.classList.add('lift')}if(moved){g.style.transform=`translate(${dx}px,${dy}px) rotate(-2deg)`;const z=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.zone');if(over&&over!==z)over.classList.remove('hot');if(z&&root.contains(z)){z.classList.add('hot');over=z}}};
+  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);g.remove();t.classList.remove('lift');if(over)over.classList.remove('hot');
+   if(moved){const z=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.zone');if(z&&root.contains(z))onDrop(t,z)}
+   else{root.querySelectorAll('.tile.sel').forEach(x=>x.classList.remove('sel'));if(sel===t)sel=null;else{sel=t;t.classList.add('sel')}}};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+ root.addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();root.querySelectorAll('.tile.sel').forEach(x=>x.classList.remove('sel'));sel=t;t.classList.add('sel')}
+  const z=e.target.closest('.zone');if(z&&sel&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onDrop(sel,z);sel.classList.remove('sel');sel=null}});
+ root.addEventListener('click',e=>{const z=e.target.closest('.zone');if(z&&sel&&!e.target.closest('.tile')){const t=sel;sel.classList.remove('sel');sel=null;onDrop(t,z)}})}
+const tiles=a=>`<div class="tiles">${a.map(x=>`<button class="tile" data-v="${esc(x[0])}"${x[1]?` data-k="${esc(x[1])}"`:''}>${x[2]||esc(x[0])}</button>`).join('')}</div>`;
+/* classificador de clique: itens com duas escolhas */
+function classify(box,items,labels,done){box.innerHTML=`<div class="cls">${items.map((it,i)=>`<div class="clsrow" data-i="${i}"><span class="ctext">${it[0]}</span><span class="cbtn">${labels.map((l,j)=>`<button class="chip" data-j="${j}">${l}</button>`).join('')}</span><span class="why"></span></div>`).join('')}</div>`;
+ const ok=new Set();box.addEventListener('click',e=>{const b=e.target.closest('.cbtn .chip');if(!b)return;const row=b.closest('.clsrow'),i=+row.dataset.i,j=+b.dataset.j;const it=items[i];
+  row.querySelectorAll('.chip').forEach(c=>c.classList.remove('on','bad'));if(j===it[1]){b.classList.add('on');row.classList.add('done');ok.add(i);row.querySelector('.why').innerHTML='✓ '+it[2]}else{b.classList.add('bad');row.classList.remove('done');ok.delete(i);row.querySelector('.why').innerHTML='Ainda não. '+(it[3]||'Releia a regra acima.')}
+  if(ok.size===items.length)done()})}
+/* interruptores e lâmpada */
+function switches(box,op,q,done){const f={and:(a,b)=>a&&b,or:(a,b)=>a||b,imp:(a,b)=>!a||b,iff:(a,b)=>a===b,xor:(a,b)=>a!==b}[op];
+ const nm={and:'p ∧ q  (“e”)',or:'p ∨ q  (“ou”)',iff:'p ↔ q  (“se e somente se”)',xor:'p ⊻ q  (“ou… ou…”)'}[op];let p=false,qq=false;const seen={};
+ box.innerHTML=`<div class="swbox"><svg viewBox="0 0 320 150" class="circ" aria-hidden="true"><g class="wires"></g></svg><div class="swctl"><button class="sw" data-s="p" aria-pressed="false"><span>p</span><em>F</em></button><button class="sw" data-s="q" aria-pressed="false"><span>q</span><em>F</em></button><div class="lampw"><svg viewBox="0 0 60 80" class="lamp"><circle cx="30" cy="30" r="22" class="bulb"/><rect x="20" y="52" width="20" height="16" rx="3" class="base"/></svg><b class="lampv">F</b></div></div></div>
+ <p class="note">Fórmula: <span class="f">${nm}</span>. Teste as 4 combinações; a tabela se preenche sozinha.</p><table class="tt mini"><tr><th>p</th><th>q</th><th>resultado</th></tr>${[[1,1],[1,0],[0,1],[0,0]].map(r=>`<tr data-r="${r.join('')}"><td>${VF(r[0])}</td><td>${VF(r[1])}</td><td class="res">?</td></tr>`).join('')}</table><div class="qz"></div>`;
+ const draw=()=>{const v=f(p,qq);box.querySelector('.lamp').classList.toggle('on',v);box.querySelector('.lampv').textContent=v?'V':'F';
+  box.querySelectorAll('.sw').forEach(s=>{const on=s.dataset.s==='p'?p:qq;s.setAttribute('aria-pressed',on);s.querySelector('em').textContent=on?'V':'F'});
+  const W=box.querySelector('.wires');const c1=p?'var(--ok)':'var(--line)',c2=qq?'var(--ok)':'var(--line)';
+  W.innerHTML=op==='and'?`<path d="M10 75 H90" stroke="var(--ok)" stroke-width="6"/><path d="M90 75 L140 ${p?75:50}" stroke="${c1}" stroke-width="6" stroke-linecap="round"/><path d="M150 75 H190" stroke="${p?'var(--ok)':'var(--line)'}" stroke-width="6"/><path d="M190 75 L240 ${qq?75:50}" stroke="${p&&qq?'var(--ok)':c2}" stroke-width="6" stroke-linecap="round"/><path d="M250 75 H310" stroke="${p&&qq?'var(--ok)':'var(--line)'}" stroke-width="6"/><text x="115" y="110" font-size="15" fill="currentColor">p</text><text x="215" y="110" font-size="15" fill="currentColor">q</text><text x="160" y="140" font-size="13" fill="currentColor" text-anchor="middle">em série: a corrente precisa passar pelas duas</text>`
+  :op==='or'?`<path d="M10 75 H70 V35 H120 M70 75 V115 H120" stroke="var(--ok)" stroke-width="6" fill="none"/><path d="M120 35 L170 ${p?35:15}" stroke="${c1}" stroke-width="6" stroke-linecap="round"/><path d="M120 115 L170 ${qq?115:95}" stroke="${c2}" stroke-width="6" stroke-linecap="round"/><path d="M180 35 H240 V75 M180 115 H240 V75 M240 75 H310" stroke="${p||qq?'var(--ok)':'var(--line)'}" stroke-width="6" fill="none"/><text x="140" y="60" font-size="15" fill="currentColor">p</text><text x="140" y="140" font-size="15" fill="currentColor">q</text><text x="250" y="140" font-size="13" fill="currentColor">em paralelo: basta uma</text>`
+  :`<rect x="40" y="40" width="80" height="70" rx="10" fill="${c1}" opacity=".5"/><rect x="200" y="40" width="80" height="70" rx="10" fill="${c2}" opacity=".5"/><text x="80" y="82" font-size="22" text-anchor="middle" fill="currentColor">p</text><text x="240" y="82" font-size="22" text-anchor="middle" fill="currentColor">q</text><text x="160" y="82" font-size="26" text-anchor="middle" fill="currentColor">${op==='iff'?'=':'≠'}</text><text x="160" y="140" font-size="13" text-anchor="middle" fill="currentColor">${op==='iff'?'acende quando os dois estão IGUAIS':'acende quando estão DIFERENTES'}</text>`;
+  const k=(p?1:0)+''+(qq?1:0);seen[k]=1;const tr=box.querySelector(`tr[data-r="${k}"] .res`);tr.innerHTML=VF(v);
+  if(Object.keys(seen).length===4&&!box.querySelector('.qz').innerHTML){box.querySelector('.qz').innerHTML=`<p><b>${q[0]}</b></p><div class="row">${q[1].map((o,i)=>`<button class="chip" data-o="${i}">${o}</button>`).join('')}</div>`}};
+ box.addEventListener('click',e=>{const s=e.target.closest('.sw');if(s){if(s.dataset.s==='p')p=!p;else qq=!qq;draw();return}
+  const o=e.target.closest('[data-o]');if(o){box.querySelectorAll('[data-o]').forEach(x=>x.classList.remove('on','bad'));if(+o.dataset.o===q[2]){o.classList.add('on');say(box,'✓ '+q[3],true);done()}else{o.classList.add('bad');say(box,'Olhe a coluna “resultado” da tabela e conte de novo.',false)}}});
+ draw()}
+/* montar fórmula arrastando peças para casas */
+function build(box,{goal,pieces,slots,answers,explain},done){
+ box.innerHTML=`<p class="goal">${goal}</p><div class="slots">${Array(slots).fill(0).map((_,i)=>`<button class="zone slot" data-i="${i}" aria-label="casa ${i+1}"></button>`).join('')}</div>${tiles(pieces.map(x=>[x]))}<div class="row"><button class="btn sm" data-chk>Conferir</button><button class="btn sm ghost" data-clr>Limpar</button></div>`;
+ dnd(box,(t,z)=>{z.textContent=t.dataset.v;z.dataset.v=t.dataset.v;z.classList.add('full')});
+ box.addEventListener('click',e=>{if(e.target.closest('[data-clr]')){box.querySelectorAll('.slot').forEach(z=>{z.textContent='';delete z.dataset.v;z.classList.remove('full')});return}
+  if(e.target.closest('[data-chk]')){const v=[...box.querySelectorAll('.slot')].map(z=>z.dataset.v||'').join(' ');if(answers.includes(v)){say(box,'✓ '+explain,true);box.querySelectorAll('.slot').forEach(z=>z.classList.add('right'));done()}else say(box,v.trim()?'Quase. Dica: '+explain.split('.')[0]+'.':'Arraste as peças para as casas (ou toque na peça e depois na casa).',false)}})}
+/* ligar pares arrastando */
+function match(box,pairs,done){const ord=shuf(pairs);
+ box.innerHTML=`<div class="mt">${pairs.map((p,i)=>`<div class="mrow"><span class="mleft f">${p[0]}</span><span class="arrow">≡</span><span class="zone mz" data-k="${i}" tabindex="0" role="button" aria-label="encaixe"></span></div>`).join('')}</div>${tiles(ord.map(p=>[p[1],String(pairs.indexOf(p)),`<span class="f">${p[1]}</span>`]))}`;
+ let n=0;dnd(box,(t,z)=>{if(z.children.length)return;if(t.dataset.k===z.dataset.k){z.appendChild(t);t.classList.add('used');z.classList.add('right');n++;say(box,n===pairs.length?'✓ Todas ligadas certo.':`✓ Certo (${n}/${pairs.length}).`,true);if(n===pairs.length)done()}else{z.classList.add('shake');setTimeout(()=>z.classList.remove('shake'),400);say(box,'Não é equivalente. Faça a tabela de cabeça: os dois lados precisam ter o mesmo V/F em todas as linhas.',false)}})}
+/* separar em caixas */
+function buckets(box,names,cards,done){
+ box.innerHTML=`${tiles(shuf(cards).map(c=>[c[0],String(c[1])]))}<div class="bks">${names.map((n,i)=>`<div class="zone bk" data-k="${i}" tabindex="0" role="button"><b>${n}</b></div>`).join('')}</div>`;
+ let n=0;dnd(box,(t,z)=>{const c=cards.find(x=>x[0]===t.dataset.v);if(+z.dataset.k===c[1]){z.appendChild(t);t.classList.add('used');n++;say(box,`✓ ${c[2]}`,true);if(n===cards.length)done()}else{t.classList.add('shake');setTimeout(()=>t.classList.remove('shake'),400);say(box,`Não. ${c[2]}`,false)}})}
+/* completar com número */
+function fill(box,html,ans,expl,done){box.innerHTML=`<div class="fillq">${html.replace(/__/g,()=>'<input type="text" inputmode="numeric" class="blank" aria-label="resposta">')}</div><button class="btn sm" data-chk>Conferir</button>`;
+ box.addEventListener('click',e=>{if(!e.target.closest('[data-chk]'))return;const v=[...box.querySelectorAll('.blank')].map(i=>i.value.trim().replace(',','.'));const ok=v.every((x,i)=>x!==''&&Number(x)===ans[i]);box.querySelectorAll('.blank').forEach((b,i)=>b.classList.toggle('right',Number(v[i])===ans[i]));if(ok){say(box,'✓ '+expl,true);done()}else say(box,'Ainda não. Refaça a conta passo a passo.',false)})}
+/* pergunta de escolha simples */
+function choose(box,q,opts,ans,expl,done){box.innerHTML=`<p><b>${q}</b></p><div class="row">${opts.map((o,i)=>`<button class="chip" data-o="${i}">${o}</button>`).join('')}</div>`;
+ box.addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(!o)return;box.querySelectorAll('[data-o]').forEach(x=>x.classList.remove('on','bad'));if(+o.dataset.o===ans){o.classList.add('on');say(box,'✓ '+expl,true);done()}else{o.classList.add('bad');say(box,'Não. Tente outra.',false)}})}
+
+const TR=[
+{id:'m1',t:'1. O que é proposição',gen:'tt',S:[
+ {h:`<h2>Proposição: a frase que pode ser julgada</h2><p>Lógica estuda frases que podem ser <b>verdadeiras (V)</b> ou <b>falsas (F)</b>. Essas frases se chamam <b>proposições</b>.</p><p>Teste rápido: dá para responder “isso é verdade?” Se dá, é proposição. Mesmo que a resposta seja “não, é falso”.</p><p>Não são proposições: perguntas, ordens, exclamações e frases com um termo indefinido (“x”, “ele”), porque não dá para saber se são V ou F.</p>`,
+  a:(b,d)=>classify(b,[['Brasília é a capital do Brasil.',0,'Afirma algo que pode ser checado: V.'],['Que horas são?',1,'Pergunta não é V nem F.','É uma pergunta?'],['Estude a lei seca!',1,'Ordem não é V nem F.','É uma ordem?'],['2 + 2 = 5.',0,'É falsa, mas é proposição: dá para julgar.','Falsa também conta!'],['x + 3 = 10.',1,'Sentença aberta: depende de quem é x.','Quem é x?'],['Que prova difícil!',1,'Exclamação não se julga.'],['Goiânia fica em Goiás.',0,'Afirmação verificável: V.']],['É proposição','Não é'],d)},
+ {h:`<h2>Simples ou composta?</h2><p>Proposição <b>simples</b> diz uma coisa só: “Ana estuda”. Proposição <b>composta</b> junta duas ou mais com palavras de ligação, os <b>conectivos</b>: <b>e</b>, <b>ou</b>, <b>se… então</b>, <b>se e somente se</b>, <b>ou… ou</b>.</p><p>Na prova, as letras <span class="f">p</span>, <span class="f">q</span>, <span class="f">r</span> substituem as proposições simples. Assim você enxerga a estrutura sem se distrair com o assunto.</p><p><b>Toque nas palavras que são conectivos</b> na frase abaixo.</p>`,
+  a:(b,d)=>{const w='Se o plano é aprovado e o conselho fiscaliza , então o recurso é repassado ou a meta é revista .'.split(' ');const C=new Set([0,4,9,15]);let f=0;
+   b.innerHTML=`<p class="words">${w.map((x,i)=>`<button class="wd" data-i="${i}">${x}</button>`).join(' ')}</p><p class="note">Conectivos achados: <b class="cnt">0</b> de 4 (o “então” conta junto com o “se”).</p>`;
+   b.addEventListener('click',e=>{const x=e.target.closest('.wd');if(!x||x.classList.contains('on'))return;const i=+x.dataset.i;if(C.has(i)){x.classList.add('on');f++;b.querySelector('.cnt').textContent=f;if(f===4){say(b,'✓ Estrutura: <span class="f">(p ∧ q) → (r ∨ s)</span>. Quatro proposições simples ligadas por “e”, “se…então” e “ou”.',true);d()}}else{x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),500)}})}},
+ {h:`<h2>As duas regras de ouro</h2><p><b>Não contradição:</b> uma proposição não pode ser V e F ao mesmo tempo. <b>Terceiro excluído:</b> ou é V, ou é F; não existe meio-termo.</p><p>Por isso cada proposição simples é um interruptor com duas posições. É só isso que você vai manipular daqui para frente.</p>`,
+  a:(b,d)=>choose(b,'“Pedro é servidor” é verdadeira. A frase “Pedro não é servidor” é:',['Verdadeira','Falsa','Pode ser as duas','Não dá para saber'],1,'A negação sempre tem o valor contrário.',d)}]},
+{id:'m2',t:'2. Conectivos como interruptores',gen:'tt',S:[
+ {h:`<h2>“E” (conjunção) = lâmpada em série</h2><p>Imagine dois interruptores, <span class="f">p</span> e <span class="f">q</span>, um depois do outro no mesmo fio. A lâmpada só acende se a corrente atravessar os dois.</p><p>É assim que funciona “p <b>e</b> q”: só é verdadeira quando as duas partes são verdadeiras. Clique nos interruptores.</p>`,
+  a:(b,d)=>switches(b,'and',['Em quantas das 4 combinações a lâmpada acende?',['1','2','3','4'],0,'Só em V e V. Basta uma F para a conjunção ser F.'],d)},
+ {h:`<h2>“Ou” (disjunção) = lâmpada em paralelo</h2><p>Agora cada interruptor tem seu próprio caminho até a lâmpada. Basta um ligado para acender.</p><p>“p <b>ou</b> q” é verdadeira quando pelo menos uma parte é verdadeira. Só é falsa com as duas falsas.</p>`,
+  a:(b,d)=>switches(b,'or',['Em quantas combinações a lâmpada acende?',['1','2','3','4'],2,'Três: só apaga com F e F.'],d)},
+ {h:`<h2>“Se… então” (condicional) = uma promessa</h2><p>“<b>Se</b> eu passar no concurso, <b>então</b> pago um churrasco.” Quando você pode me chamar de mentiroso?</p><p>Só em um caso: eu passei e não paguei. Se eu não passei, a promessa não foi testada, então não foi quebrada, pague eu ou não.</p><p>Por isso <span class="f">p → q</span> só é falsa em <b>V → F</b>. Marque cada cenário.</p>`,
+  a:(b,d)=>classify(b,[['Passei e paguei.',0,'Prometeu e cumpriu: V.'],['Passei e não paguei.',1,'Única forma de quebrar: V → F.'],['Não passei e paguei mesmo assim.',0,'Pagar sem obrigação não quebra a promessa: V.','A condição (passar) aconteceu?'],['Não passei e não paguei.',0,'A condição não aconteceu: a promessa continua de pé. V.','A condição (passar) aconteceu?']],['Promessa cumprida (V)','Promessa quebrada (F)'],d)},
+ {h:`<h2>“Se e somente se” e “ou… ou…”</h2><p><b>Bicondicional</b> <span class="f">p ↔ q</span>: verdadeira quando os dois lados são <b>iguais</b> (os dois V ou os dois F). É uma condicional que vale nos dois sentidos.</p><p><b>Disjunção exclusiva</b> <span class="f">p ⊻ q</span> (“ou p, ou q”): verdadeira quando são <b>diferentes</b>. É o oposto exato da bicondicional.</p>`,
+  a:(b,d)=>switches(b,'iff',['Em quais combinações p ↔ q é verdadeira?',['V,V e F,F','só V,V','V,F e F,V','todas'],0,'Valores iguais: V. Diferentes: F.'],d)}]},
+{id:'m3',t:'3. Tabela-verdade',gen:'tt',S:[
+ {h:`<h2>Quantas linhas tem a tabela?</h2><p>Cada proposição simples tem 2 valores. Com 2 proposições, 2 × 2 = 4 combinações. Com 3, 2 × 2 × 2 = 8. A regra é <b>2 elevado ao número de proposições</b>.</p><p>Arraste o controle e veja a tabela crescer.</p>`,
+  a:(b,d)=>{b.innerHTML=`<label class="row">proposições: <input type="range" min="1" max="4" value="2" class="rg"> <b class="rn">2</b> → <b class="rl">4</b> linhas</label><div class="scroll tgrid"></div><div class="fl"></div>`;const g=()=>{const n=+b.querySelector('.rg').value;b.querySelector('.rn').textContent=n;b.querySelector('.rl').textContent=2**n;const R=[];for(let m=0;m<2**n;m++)R.push([...Array(n)].map((_,i)=>!(m>>(n-1-i)&1)));b.querySelector('.tgrid').innerHTML=`<table class="tt mini"><tr>${'pqrs'.slice(0,n).split('').map(v=>`<th>${v}</th>`).join('')}</tr>${R.map(r=>`<tr>${r.map(x=>`<td>${VF(x)}</td>`).join('')}</tr>`).join('')}</table>`};b.querySelector('.rg').oninput=g;g();
+   const f=b.querySelector('.fl');fill(f,'Com 5 proposições simples, a tabela tem __ linhas.',[32],'2⁵ = 32. Repare no padrão da 1ª coluna: metade V, metade F; a 2ª alterna de 2 em 2…',d)}},
+ {h:`<h2>Preencha você</h2><p>Toque nas casas com “?” para alternar entre V e F. Use as regras: <b>e</b> só V com V-V; <b>ou</b> só F com F-F; <b>se…então</b> só F com V-F; <b>se e somente se</b> V quando iguais.</p>`,
+  a:(b,d)=>{const R=[[1,1],[1,0],[0,1],[0,0]];const C=[['p ∧ q',(a,c)=>a&&c],['p ∨ q',(a,c)=>a||c],['p → q',(a,c)=>!a||c],['p ↔ q',(a,c)=>a===c]];
+   b.innerHTML=`<div class="scroll"><table class="tt"><tr><th>p</th><th>q</th>${C.map(c=>`<th class="f">${c[0]}</th>`).join('')}</tr>${R.map((r,i)=>`<tr><td>${VF(r[0])}</td><td>${VF(r[1])}</td>${C.map((c,j)=>`<td><button class="cell" data-a="${c[1](!!r[0],!!r[1])?'V':'F'}">?</button></td>`).join('')}</tr>`).join('')}</table></div><button class="btn sm" data-chk>Conferir</button>`;
+   b.addEventListener('click',e=>{const c=e.target.closest('.cell');if(c){c.textContent=c.textContent==='V'?'F':'V';c.classList.remove('right','wrong');return}
+    if(e.target.closest('[data-chk]')){let w=0;b.querySelectorAll('.cell').forEach(c=>{const ok=c.textContent===c.dataset.a;c.classList.toggle('right',ok);c.classList.toggle('wrong',!ok);if(!ok)w++});w?say(b,`${w} casa(s) em vermelho. Releia a regra do conectivo daquela coluna.`,false):(say(b,'✓ Tabela completa. Guarde as quatro colunas: elas resolvem metade das questões.',true),d())}})}},
+ {h:`<h2>Laboratório livre</h2><p>Digite qualquer expressão e veja a tabela montada coluna por coluna. Use p, q, r, ~ (não), ^ (e), v (ou), -&gt; (se…então), &lt;-&gt; (se e somente se) e parênteses.</p><p><b>Tautologia</b> é verdadeira em todas as linhas; <b>contradição</b>, falsa em todas; <b>contingência</b>, o resto.</p>`,
+  a:(b,d)=>{b.innerHTML=`<div class="row"><input type="text" id="ttIn" value="(p -> q) <-> (~q -> ~p)" style="flex:1 1 260px" aria-label="Expressão lógica"><button class="btn sm" id="ttBtn">Montar tabela</button></div><div id="ttOut"></div>`;$('#ttBtn').onclick=ttBuild;$('#ttIn').onkeydown=e=>{if(e.key==='Enter')ttBuild()};ttBuild();d()}}]},
+{id:'m4',t:'4. Negação (a mais cobrada)',gen:'neg',S:[
+ {h:`<h2>Negar é inverter o valor</h2><p>O símbolo <span class="f">~p</span> (ou ¬p) lê-se “não p”. Se <span class="f">p</span> é V, <span class="f">~p</span> é F, e vice-versa. Negar duas vezes volta ao início: <span class="f">~~p = p</span>.</p><p>Cuidado com o português: a negação de “Ana é alta” é “Ana <b>não</b> é alta”, e não “Ana é baixa”. Ela pode ser de altura média.</p>`,
+  a:(b,d)=>choose(b,'A negação de “O relatório foi entregue” é:',['O relatório foi rejeitado','O relatório não foi entregue','O relatório será entregue','Nenhum relatório foi entregue'],1,'Basta acrescentar o “não”. As outras dizem coisas diferentes.',d)},
+ {h:`<h2>Negar o “e”: lei de De Morgan</h2><p>“Ana estuda <b>e</b> Pedro trabalha” é falsa se <b>pelo menos um</b> falhar. Então a negação é: “Ana não estuda <b>ou</b> Pedro não trabalha”.</p><p>Receita: <b>nega as duas partes e troca o conectivo</b> (e ↔ ou). Monte arrastando as peças.</p>`,
+  a:(b,d)=>build(b,{goal:'Monte a negação de <span class="f">p ∧ q</span>',pieces:['~p','~q','p','q','∧','∨'],slots:3,answers:['~p ∨ ~q','~q ∨ ~p'],explain:'~(p ∧ q) ≡ ~p ∨ ~q. Negou as duas e trocou “e” por “ou”.'},d)},
+ {h:`<h2>Negar o “ou”</h2><p>Mesma receita, ao contrário. “Vou ao cinema <b>ou</b> ao teatro” só é falsa se eu não for a nenhum. Negação: “não vou ao cinema <b>e</b> não vou ao teatro”.</p>`,
+  a:(b,d)=>build(b,{goal:'Monte a negação de <span class="f">p ∨ q</span>',pieces:['~p','~q','p','q','∧','∨'],slots:3,answers:['~p ∧ ~q','~q ∧ ~p'],explain:'~(p ∨ q) ≡ ~p ∧ ~q. Negou as duas e trocou “ou” por “e”.'},d)},
+ {h:`<h2>Negar o “se… então”: MANÉ</h2><p>Lembra da promessa? Ela só é quebrada quando <b>passei e não paguei</b>. Isso <i>é</i> a negação: <span class="f">p ∧ ~q</span>.</p><p>Macete <b>MA-NÉ</b>: <b>MA</b>ntém a primeira, <b>N</b>ega a segunda, e troca por <b>É</b> (“e”). A negação de uma condicional <b>nunca</b> é outra condicional.</p>`,
+  a:(b,d)=>build(b,{goal:'Monte a negação de <span class="f">p → q</span>',pieces:['p','~p','q','~q','∧','∨','→'],slots:3,answers:['p ∧ ~q','~q ∧ p'],explain:'~(p → q) ≡ p ∧ ~q. Mantém p, nega q, liga com “e”.'},d)},
+ {h:`<h2>Em português, como na prova</h2><p>Agora com frases. Arraste cada negação para a frase original.</p>`,
+  a:(b,d)=>match(b,[['Ana estuda e Pedro viaja.','Ana não estuda ou Pedro não viaja.'],['Chove ou faz frio.','Não chove e não faz frio.'],['Se passo, então comemoro.','Passo e não comemoro.'],['Ana estuda se, e somente se, passa.','Ou Ana estuda, ou passa.']],d)}]},
+{id:'m5',t:'5. Equivalências',gen:'eq',S:[
+ {h:`<h2>Equivalente = mesma tabela</h2><p>Duas proposições são <b>equivalentes</b> quando dão o mesmo V/F em todas as linhas. Podem ser trocadas uma pela outra sem mudar o sentido lógico.</p><p>A estrela da prova é a <b>contrapositiva</b>: <span class="f">p → q ≡ ~q → ~p</span>. Em palavras: <b>inverte a ordem e nega as duas</b>. Aperte os dois botões.</p>`,
+  a:(b,d)=>{let s=0;b.innerHTML=`<div class="morph"><span class="f big2" id="mo">p → q</span></div><p class="note" id="moTxt">“Se chove, então a rua molha.”</p><div class="row"><button class="btn sm" data-m="1">1. Inverter a ordem</button><button class="btn sm" data-m="2" disabled>2. Negar as duas</button></div>`;
+   b.addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(!m)return;if(m.dataset.m==='1'&&s===0){s=1;$('#mo').textContent='q → p';$('#moTxt').innerHTML='“Se a rua molha, então chove.” <b style="color:var(--red)">Ainda NÃO é equivalente</b> (a rua pode molhar por outro motivo).';b.querySelector('[data-m="2"]').disabled=false}
+    else if(m.dataset.m==='2'&&s===1){s=2;$('#mo').textContent='~q → ~p';$('#moTxt').innerHTML='“Se a rua não molha, então não chove.” ✓ Equivalente à original.';say(b,'✓ Contrapositiva pronta. Só inverter (recíproca) ou só negar (inversa) não serve.',true);d()}})}},
+ {h:`<h2>A segunda equivalência: virar “ou”</h2><p><span class="f">p → q ≡ ~p ∨ q</span>. Receita: <b>nega a primeira, mantém a segunda, troca por “ou”</b>. “Se chove, a rua molha” = “Não chove ou a rua molha”.</p><p>Faz sentido: a promessa é cumprida quando a condição não acontece ou quando o resultado acontece.</p>`,
+  a:(b,d)=>build(b,{goal:'Monte uma equivalente a <span class="f">p → q</span> usando “ou”',pieces:['p','~p','q','~q','∧','∨'],slots:3,answers:['~p ∨ q','q ∨ ~p'],explain:'p → q ≡ ~p ∨ q. Negou a primeira, manteve a segunda.'},d)},
+ {h:`<h2>Ligue cada uma ao seu par</h2><p>Arraste cada fórmula da parte de baixo para a equivalente.</p>`,
+  a:(b,d)=>match(b,[['p → q','~q → ~p'],['~(p ∧ q)','~p ∨ ~q'],['~(p ∨ q)','~p ∧ ~q'],['~(p → q)','p ∧ ~q'],['p ∨ q','~p → q']],d)},
+ {h:`<h2>Caça às pegadinhas</h2><p>Qual destas é equivalente a <span class="f">p → q</span>?</p>`,
+  a:(b,d)=>classify(b,[['<span class="f">q → p</span> (recíproca)',1,'A rua pode molhar sem chuva.'],['<span class="f">~p → ~q</span> (inversa)',1,'Não chover não impede a rua de molhar.'],['<span class="f">~q → ~p</span> (contrapositiva)',0,'Inverteu e negou: equivalente.'],['<span class="f">~p ∨ q</span>',0,'Negou a primeira e trocou por “ou”: equivalente.'],['<span class="f">p ∧ ~q</span>',1,'Isso é a NEGAÇÃO de p → q.']],['Equivalente','Não é'],d)}]},
+{id:'m6',t:'6. Todo, algum, nenhum',gen:'quant',S:[
+ {h:`<h2>Quantificadores com círculos</h2><p>“Todo”, “algum” e “nenhum” falam de <b>grupos</b>. Desenhe cada grupo como um círculo. Arraste o controle para mover o círculo A e veja quais frases ficam verdadeiras.</p>`,
+  a:(b,d)=>{const S=[['Todo A é B',x=>x<=1],['Algum A é B',x=>x<=3],['Algum A não é B',x=>x>=2],['Nenhum A é B',x=>x===4]];let tasks=[['Nenhum A é B',4],['Todo A é B',0]],k=0;
+   b.innerHTML=`<svg viewBox="0 0 340 170" class="qsvg"><circle cx="210" cy="85" r="70" fill="var(--rlm)" fill-opacity=".16" stroke="var(--rlm)" stroke-width="2"/><text x="250" y="30" font-size="16" fill="currentColor">B</text><g id="ga"><circle cx="0" cy="85" r="36" fill="var(--sus)" fill-opacity=".28" stroke="var(--sus)" stroke-width="2"/><text x="-6" y="91" font-size="16" fill="currentColor">A</text></g></svg><input type="range" min="0" max="4" value="1" class="rg" aria-label="posição de A" style="width:100%"><ul class="qlist"></ul><p class="goal"></p>`;
+   const pos=[210,195,150,120,60];const g=()=>{const x=+b.querySelector('.rg').value;b.querySelector('#ga').setAttribute('transform',`translate(${pos[x]},0)`);b.querySelector('.qlist').innerHTML=S.map(s=>`<li class="${s[1](x)?'tv':'tf'}">${s[1](x)?'✓':'✗'} ${s[0]}</li>`).join('');
+    if(k<tasks.length&&x===tasks[k][1]){k++;say(b,k===tasks.length?'✓ Perfeito. Repare: “Todo A é B” e “Algum A não é B” nunca acendem juntas — uma é a negação da outra. O mesmo vale para “Nenhum” e “Algum… é”.':'✓ Isso. Agora a próxima.',true);if(k===tasks.length)d()}
+    b.querySelector('.goal').innerHTML=k<tasks.length?`Tarefa: deixe verdadeira <b>“${tasks[k][0]}”</b>.`:''};b.querySelector('.rg').oninput=g;g()}},
+ {h:`<h2>As negações dos quantificadores</h2><p>Para derrubar “<b>Todo</b> servidor é pontual”, basta <b>um</b> servidor impontual: “<b>Algum</b> servidor <b>não</b> é pontual”.</p><p>Para derrubar “<b>Nenhum</b> servidor é pontual”, basta um pontual: “<b>Algum</b> servidor é pontual”. Arraste.</p>`,
+  a:(b,d)=>match(b,[['Negação de “Todo A é B”','Algum A não é B'],['Negação de “Nenhum A é B”','Algum A é B'],['Negação de “Algum A é B”','Nenhum A é B'],['Negação de “Algum A não é B”','Todo A é B']],d)}]},
+{id:'m7',t:'7. Argumentos',gen:'arg',S:[
+ {h:`<h2>Argumento válido: as premissas obrigam a conclusão</h2><p>Premissas são frases dadas como verdadeiras. O argumento é <b>válido</b> se, com todas as premissas verdadeiras, a conclusão for obrigatoriamente verdadeira.</p><p>Técnica: comece pela premissa <b>simples</b> (a que não tem conectivo) e vá “derrubando dominós”. Ligue e desligue p, q e r até todas as premissas ficarem verdes.</p><div class="prem">P1: Se chove (p), então o rio enche (q).<br>P2: Se o rio enche (q), então a ponte fecha (r).<br>P3: A ponte não fecha (~r).</div>`,
+  a:(b,d)=>{const v={p:true,q:true,r:true};const P=[['P1: p → q',()=>!v.p||v.q],['P2: q → r',()=>!v.q||v.r],['P3: ~r',()=>!v.r]];
+   b.innerHTML=`<div class="row">${['p','q','r'].map(x=>`<button class="sw" data-s="${x}" aria-pressed="true"><span>${x}</span><em>V</em></button>`).join('')}</div><div class="dom"></div>`;
+   const g=()=>{b.querySelectorAll('.sw').forEach(s=>{s.setAttribute('aria-pressed',v[s.dataset.s]);s.querySelector('em').textContent=v[s.dataset.s]?'V':'F'});const all=P.every(x=>x[1]());b.querySelector('.dom').innerHTML=P.map(x=>`<span class="pc ${x[1]()?'pv':'pf'}">${x[0]} ${x[1]()?'✓':'✗'}</span>`).join('');
+    if(all){say(b,'✓ Só existe essa combinação: p = F, q = F, r = F. Conclusões válidas: “não chove” e “o rio não enche”. A P3 derrubou r, que derrubou q, que derrubou p.',true);d()}else say(b,'Comece pela P3: ela é simples, então r tem que ser F.',null)};
+   b.addEventListener('click',e=>{const s=e.target.closest('.sw');if(s){v[s.dataset.s]=!v[s.dataset.s];g()}});g()}},
+ {h:`<h2>Válido ou falácia?</h2><p>Dois esquemas válidos: <b>modus ponens</b> (afirma a condição, conclui o resultado) e <b>modus tollens</b> (nega o resultado, conclui que a condição não ocorreu).</p><p>Duas falácias que a banca usa como alternativa errada: <b>afirmar o resultado</b> e <b>negar a condição</b>. Classifique.</p>`,
+  a:(b,d)=>classify(b,[['Se chove, a rua molha. Choveu. Logo, a rua molhou.',0,'Modus ponens.'],['Se chove, a rua molha. A rua não molhou. Logo, não choveu.',0,'Modus tollens.'],['Se chove, a rua molha. A rua molhou. Logo, choveu.',1,'Falácia: a rua pode ter molhado por outro motivo.'],['Se chove, a rua molha. Não choveu. Logo, a rua não molhou.',1,'Falácia: sem chuva, a rua ainda pode molhar.'],['Ana estuda ou trabalha. Ana não estuda. Logo, trabalha.',0,'Silogismo disjuntivo: eliminou uma, sobrou a outra.']],['Válido','Falácia'],d)}]},
+{id:'m8',t:'8. Contagem',gen:'cont',S:[
+ {h:`<h2>Árvore de possibilidades</h2><p>Você tem camisas e calças. Cada camisa combina com cada calça. Use os botões e veja a árvore: o total é sempre <b>camisas × calças</b>. Esse é o <b>princípio fundamental da contagem</b>: decisões em sequência se multiplicam.</p>`,
+  a:(b,d)=>{let c=2,k=2;b.innerHTML=`<div class="row"><span>Camisas <button class="btn sm ghost" data-c="-">−</button> <b class="nc">2</b> <button class="btn sm ghost" data-c="+">+</button></span><span>Calças <button class="btn sm ghost" data-k="-">−</button> <b class="nk">2</b> <button class="btn sm ghost" data-k="+">+</button></span><b class="tot"></b></div><svg class="tree" viewBox="0 0 340 200"></svg><div class="fl"></div>`;
+   const col=['#e4572e','#0b5cad','#127a6a','#b3541e'];const g=()=>{b.querySelector('.nc').textContent=c;b.querySelector('.nk').textContent=k;b.querySelector('.tot').textContent=`${c} × ${k} = ${c*k} combinações`;let s='';const H=200;
+    for(let i=0;i<c;i++){const y1=(i+.5)*H/c;s+=`<path d="M20 100 L120 ${y1}" stroke="currentColor" opacity=".4"/><rect x="108" y="${y1-12}" width="26" height="24" rx="5" fill="${col[i]}"/>`;for(let j=0;j<k;j++){const y2=(i*k+j+.5)*H/(c*k);s+=`<path d="M134 ${y1} L250 ${y2}" stroke="currentColor" opacity=".3"/><rect x="250" y="${y2-6}" width="12" height="${Math.min(22,H/(c*k)-2)}" rx="2" fill="currentColor" opacity=".55"/><text x="272" y="${y2+4}" font-size="11" fill="currentColor">${i*k+j+1}</text>`}}
+    b.querySelector('.tree').innerHTML=`<circle cx="20" cy="100" r="7" fill="currentColor"/>`+s};
+   b.addEventListener('click',e=>{const x=e.target.closest('[data-c],[data-k]');if(!x)return;if(x.dataset.c)c=Math.max(1,Math.min(4,c+(x.dataset.c==='+'?1:-1)));else k=Math.max(1,Math.min(4,k+(x.dataset.k==='+'?1:-1)));g()});g();
+   fill(b.querySelector('.fl'),'Com 3 camisas, 4 calças e 2 sapatos, você monta __ roupas diferentes.',[24],'3 × 4 × 2 = 24. Cada nova decisão multiplica.',d)}},
+ {h:`<h2>A ordem importa?</h2><p>Esta é a pergunta que decide a fórmula. Se trocar a ordem gera um resultado <b>diferente</b> (senha 12 ≠ 21; presidente e vice ≠ vice e presidente), a ordem importa: é <b>arranjo</b>. Se gera o <b>mesmo</b> resultado (comissão Ana-Bia = Bia-Ana), não importa: é <b>combinação</b>.</p>`,
+  a:(b,d)=>buckets(b,['A ordem importa (arranjo)','Não importa (combinação)'],[['Senha de 4 dígitos',0,'Senha 1234 ≠ 4321: ordem importa.'],['Comissão de 3 servidores',1,'Comissão não tem posição: combinação.'],['Presidente e vice do conselho',0,'Cargos diferentes: ordem importa.'],['Escolher 2 sabores de sorvete',1,'Morango-chocolate = chocolate-morango.'],['Fila de 5 pessoas',0,'Trocar lugares muda a fila.'],['Grupo de estudo de 4 pessoas',1,'Grupo não tem ordem.']],d)},
+ {h:`<h2>Descubra a combinação na mão</h2><p>Forme todas as duplas possíveis com Ana, Bia, Caio e Davi. Toque em duas pessoas para criar uma dupla.</p>`,
+  a:(b,d)=>{const P=['Ana','Bia','Caio','Davi'];let s=[],L=new Set();b.innerHTML=`<div class="row">${P.map(p=>`<button class="chip" data-p="${p}">${p}</button>`).join('')}</div><p class="pairs"></p><p class="note">Duplas: <b class="pc2">0</b></p>`;
+   b.addEventListener('click',e=>{const x=e.target.closest('[data-p]');if(!x)return;if(s.includes(x.dataset.p))return;s.push(x.dataset.p);x.classList.add('on');if(s.length===2){const k=[...s].sort().join('-');b.querySelectorAll('[data-p]').forEach(c=>c.classList.remove('on'));
+    if(L.has(k))say(b,`${s[0]} e ${s[1]} já está na lista. ${s[1]}-${s[0]} é a mesma dupla: por isso a ordem não importa.`,false);else{L.add(k);b.querySelector('.pairs').innerHTML=[...L].map(x=>`<span class="tag">${x}</span>`).join('');b.querySelector('.pc2').textContent=L.size;say(b,L.size===6?'✓ São 6 duplas. A fórmula confirma: C(4,2) = 4×3 / 2×1 = 6. Com ordem (arranjo) seriam 4×3 = 12: cada dupla contada duas vezes.':'Boa. Continue.',L.size===6?true:null);if(L.size===6)d()}s=[]}})}},
+ {h:`<h2>As fórmulas, agora com sentido</h2><p><b>Arranjo</b>: <span class="f">A(n,k) = n × (n−1) × …</span> (k fatores). <b>Combinação</b>: o arranjo dividido por <span class="f">k!</span>, porque cada grupo foi contado k! vezes. <b>Permutação</b> (arrumar todos): <span class="f">n!</span>.</p><p>Brinque com a calculadora e depois resolva.</p><div class="row"><label>n <input type="number" id="cN" value="5" min="0" max="20" style="width:5.5em"></label><label>k <input type="number" id="cK" value="2" min="0" max="20" style="width:5.5em"></label></div><div id="cOut" class="kpi"></div>`,
+  a:(b,d)=>{const u=()=>{const n=+$('#cN').value,k=+$('#cK').value;$('#cOut').innerHTML=k>n||n<0||k<0?'<p class="note">k precisa ser ≤ n.</p>':`<div><span class="note">Arranjo</span><b>${fmt(Ar(n,k))}</b></div><div><span class="note">Combinação</span><b>${fmt(Cb(n,k))}</b></div><div><span class="note">n!</span><b>${fmt(fact(n))}</b></div>`};$('#cN').oninput=u;$('#cK').oninput=u;u();
+   fill(b,'Um conselho de 6 membros escolhe uma comissão de 3. Total de comissões: __',[20],'Ordem não importa: C(6,3) = (6×5×4)/(3×2×1) = 120/6 = 20.',d)}}]},
+{id:'m9',t:'9. Probabilidade',gen:'prob',S:[
+ {h:`<h2>Probabilidade = o que eu quero ÷ tudo que pode acontecer</h2><p>Na urna há 3 bolas vermelhas e 2 azuis. Sorteie várias vezes e compare a frequência com a conta: <b>3 favoráveis em 5 possíveis</b>.</p>`,
+  a:(b,d)=>{let r=0,n=0;b.innerHTML=`<div class="urn"><svg viewBox="0 0 200 140"><path d="M30 20 Q20 130 100 130 Q180 130 170 20" fill="none" stroke="currentColor" stroke-width="3" opacity=".5"/>${[[70,95,1],[100,105,1],[130,95,1],[85,70,0],[115,70,0]].map((x,i)=>`<circle class="ball" data-b="${i}" cx="${x[0]}" cy="${x[1]}" r="14" fill="${x[2]?'var(--red)':'var(--sus)'}"/>`).join('')}</svg><div><button class="btn sm" data-d>Sortear 1 bola</button><button class="btn sm ghost" data-d10>Sortear 50</button><p class="freq">Vermelhas: 0 de 0</p></div></div><div class="fl"></div>`;
+   const draw=k=>{for(let i=0;i<k;i++){n++;if(rnd(5)<3)r++}b.querySelector('.freq').innerHTML=`Vermelhas: <b>${r}</b> de <b>${n}</b> = ${(r/n*100).toFixed(0)}% (a conta dá 60%)`};
+   b.addEventListener('click',e=>{if(e.target.closest('[data-d]'))draw(1);if(e.target.closest('[data-d10]'))draw(50)});
+   fill(b.querySelector('.fl'),'P(vermelha) = __ / __',[3,5],'3 vermelhas de 5 bolas: 3/5 = 60%. Quanto mais sorteios, mais perto a frequência fica disso.',d)}},
+ {h:`<h2>Sem reposição: a urna muda</h2><p>Se a primeira bola sorteada foi vermelha e <b>não volta</b>, a urna fica com 2 vermelhas e 2 azuis. Toque numa bola vermelha para tirá-la.</p>`,
+  a:(b,d)=>{b.innerHTML=`<div class="urn"><svg viewBox="0 0 200 140"><path d="M30 20 Q20 130 100 130 Q180 130 170 20" fill="none" stroke="currentColor" stroke-width="3" opacity=".5"/>${[[70,95,1],[100,105,1],[130,95,1],[85,70,0],[115,70,0]].map((x,i)=>`<circle class="ball pick" data-c="${x[2]}" cx="${x[0]}" cy="${x[1]}" r="14" fill="${x[2]?'var(--red)':'var(--sus)'}" tabindex="0"/>`).join('')}</svg></div><div class="fl"></div>`;let out=false;
+   b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.ball')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});b.addEventListener('click',e=>{const x=e.target.closest('.ball');if(!x||out)return;if(x.dataset.c==='1'){x.style.opacity=.12;out=true;fill(b.querySelector('.fl'),'Agora, P(a segunda ser vermelha) = __ / __',[2,4],'2 vermelhas em 4 bolas. Duas vermelhas seguidas: 3/5 × 2/4 = 6/20 = 3/10. Eventos em sequência se multiplicam.',d)}else say(b,'Tire uma vermelha, como no enunciado.',false)})}},
+ {h:`<h2>“Pelo menos um”: use o contrário</h2><p>Lançando 3 moedas há 8 resultados. Em vez de contar todos com “pelo menos uma cara”, toque no único resultado <b>sem nenhuma cara</b> e subtraia.</p>`,
+  a:(b,d)=>{const R=[];for(let m=0;m<8;m++)R.push([0,1,2].map(i=>m>>(2-i)&1?'K':'C'));b.innerHTML=`<div class="coins">${R.map((r,i)=>`<button class="chip mono" data-r="${r.join('')}">${r.map(x=>`<i class="coin ${x}">${x}</i>`).join('')}</button>`).join('')}</div><p class="note">C = cara, K = coroa.</p><div class="fl"></div>`;
+   b.addEventListener('click',e=>{const x=e.target.closest('[data-r]');if(!x)return;if(x.dataset.r==='KKK'){x.classList.add('bad');fill(b.querySelector('.fl'),'P(pelo menos uma cara) = 1 − 1/8 = __ / 8',[7],'Complementar: 1 − P(nenhuma) = 7/8.',d)}else{x.classList.add('on');setTimeout(()=>x.classList.remove('on'),400);say(b,'Esse tem cara. Procure o sem nenhuma cara (KKK).',false)}})}}]},
+{id:'m10',t:'10. Conjuntos',gen:'conj',S:[
+ {h:`<h2>Diagrama de Venn: cada pessoa no seu lugar</h2><p>Círculo A: usa o aplicativo do SUS. Círculo B: usa o portal. Quem usa os dois fica na <b>interseção</b>; quem não usa nenhum fica <b>fora</b>. Arraste cada pessoa.</p>`,
+  a:(b,d)=>{const P=[['Ana: só aplicativo','0'],['Bia: aplicativo e portal','1'],['Caio: só portal','2'],['Davi: nenhum dos dois','3'],['Eva: portal e aplicativo','1'],['Fábio: só portal','2']];
+   b.innerHTML=`<div class="vwrap"><svg viewBox="0 0 360 200" class="vsvg"><rect x="2" y="2" width="356" height="196" rx="12" fill="none" stroke="currentColor" opacity=".3"/><circle cx="135" cy="100" r="80" fill="var(--sus)" fill-opacity=".13" stroke="var(--sus)" stroke-width="2"/><circle cx="225" cy="100" r="80" fill="var(--rlm)" fill-opacity=".13" stroke="var(--rlm)" stroke-width="2"/><text x="70" y="30" font-size="14" fill="currentColor">A: app</text><text x="250" y="30" font-size="14" fill="currentColor">B: portal</text></svg><div tabindex="0" role="button" class="zone vz" data-k="0" style="left:14%;top:38%">só A</div><div tabindex="0" role="button" class="zone vz" data-k="1" style="left:41%;top:38%">A e B</div><div tabindex="0" role="button" class="zone vz" data-k="2" style="left:68%;top:38%">só B</div><div tabindex="0" role="button" class="zone vz" data-k="3" style="left:78%;top:80%">fora</div></div>${tiles(shuf(P).map(p=>[p[0],p[1]]))}`;
+   let n=0;dnd(b,(t,z)=>{if(t.dataset.k===z.dataset.k){z.appendChild(t);t.classList.add('used','mini');n++;say(b,n===P.length?'✓ Contagem: só A = 1, A e B = 2, só B = 2, fora = 1. Total de A = 1 + 2 = 3: a interseção entra nos dois círculos.':`✓ Certo (${n}/${P.length}).`,true);if(n===P.length)d()}else{t.classList.add('shake');setTimeout(()=>t.classList.remove('shake'),400);say(b,'Releia o que a pessoa usa.',false)}})}},
+ {h:`<h2>Comece sempre pela interseção</h2><p>Questão típica: 40 usam o app, 30 usam o portal, 12 usam os dois, 100 foram entrevistados. Erro clássico: somar 40 + 30 e contar os 12 duas vezes.</p><p>Faça: só app = 40 − 12; só portal = 30 − 12; nenhum = 100 − (só app + só portal + 12).</p>`,
+  a:(b,d)=>fill(b,'Só app = __ · Só portal = __ · Nenhum = __',[28,18,42],'28 + 18 + 12 = 58 usam algo; 100 − 58 = 42. Fórmula: n(A∪B) = n(A) + n(B) − n(A∩B) = 40 + 30 − 12 = 58.',d)}]},
+{id:'m11',t:'11. Sequências e %',gen:'seq',S:[
+ {h:`<h2>Sequências: olhe as diferenças</h2><p>Escreva a diferença entre cada termo e o seguinte. O padrão quase sempre aparece nessa segunda linha. Toque em “mostrar diferenças”.</p>`,
+  a:(b,d)=>{b.innerHTML=`<div class="seqv"><span>3</span><span>7</span><span>11</span><span>15</span><span class="qm">?</span></div><div class="seqd" hidden><span>+4</span><span>+4</span><span>+4</span><span>+4</span></div><button class="btn sm ghost" data-sd>Mostrar diferenças</button><div class="fl"></div>`;b.addEventListener('click',e=>{if(e.target.closest('[data-sd]'))b.querySelector('.seqd').hidden=false});
+   fill(b.querySelector('.fl'),'Próximo termo: __',[19],'Soma 4 sempre (progressão aritmética): 15 + 4 = 19.',d)}},
+ {h:`<h2>Padrão alternado</h2><p>Às vezes a regra alterna: soma, subtrai, soma… Ache o padrão de 2, 5, 4, 7, 6, 9, …</p>`,
+  a:(b,d)=>fill(b,'2, 5, 4, 7, 6, 9, __',[8],'Alterna +3 e −1: depois de 9 vem 9 − 1 = 8.',d)},
+ {h:`<h2>Porcentagem em sequência: multiplica, não soma</h2><p>Aumentar 20% é multiplicar por 1,2. Tirar 20% é multiplicar por 0,8. Mexa nos controles e veja a barra.</p>`,
+  a:(b,d)=>{b.innerHTML=`<label class="row">Aumento <input type="range" class="rx" min="0" max="50" step="5" value="20"> <b class="vx">20%</b></label><label class="row">Depois, desconto <input type="range" class="ry" min="0" max="50" step="5" value="20"> <b class="vy">20%</b></label><div class="pbar"><span class="pb0">100</span></div><div class="pbar"><span class="pb1"></span></div><p class="pr"></p><div class="fl"></div>`;
+   const g=()=>{const x=+b.querySelector('.rx').value,y=+b.querySelector('.ry').value,v=100*(1+x/100)*(1-y/100);b.querySelector('.vx').textContent=x+'%';b.querySelector('.vy').textContent=y+'%';const s=b.querySelector('.pb1');s.style.width=Math.min(100,v/1.5)+'%';s.textContent=String(Math.round(v*100)/100).replace('.',',');b.querySelector('.pb0').style.width=100/1.5+'%';b.querySelector('.pr').textContent=`100 × ${String(1+x/100).replace('.',',')} × ${String(1-y/100).replace('.',',')} = ${String(Math.round(v*100)/100).replace('.',',')}`};b.querySelector('.rx').oninput=g;b.querySelector('.ry').oninput=g;g();
+   fill(b.querySelector('.fl'),'R$ 100 com +20% e depois −20% vira R$ __',[96],'1,2 × 0,8 = 0,96: caiu 4%. Nunca some percentuais seguidos.',d)}}]}];
+
+let cur={m:'m1',s:0};
+function stepsDone(m){return (TP[m.id]||[]).length}
+function side(){const g=(name)=>TR.filter(m=>(m.grp||'Lógica')===name).map(m=>{const n=stepsDone(m),t=m.S.length;return `<a href="#rlm" data-r="${m.id}" class="${m.id===cur.m?'on':''}">${m.t}<span class="pg">${n===t?'✓':n+'/'+t}</span></a>`}).join('');
+ $('#rlmSide').innerHTML=`<a href="#rlm" data-niv class="niv">Teste de nivelamento</a><p class="sideh">Lógica</p>${g('Lógica')}<p class="sideh">Matemática</p>${g('Matemática')}`}
+function showT(id,s=0){const m=TR.find(x=>x.id===id)||TR[0];cur={m:m.id,s};side();const st=m.S[s];const L=$('#rlmLesson');
+ const doneSet=new Set(TP[m.id]||[]);
+ L.innerHTML=`<div class="dots">${m.S.map((_,i)=>`<button class="dot ${i===s?'cur':''} ${doneSet.has(i)?'ok':''}" data-st="${i}" aria-label="passo ${i+1}"></button>`).join('')}<span class="note">passo ${s+1} de ${m.S.length}</span></div>${st.h}<div class="act"></div><div class="row nav2"><button class="btn ghost sm" data-prev ${s===0?'disabled':''}>← Voltar</button><button class="btn sm" data-next ${doneSet.has(s)?'':'disabled'}>${s===m.S.length-1?'Concluir e praticar':'Próximo →'}</button></div>`;
+ const box=L.querySelector('.act');const done=()=>{const a=TP[m.id]||(TP[m.id]=[]);if(!a.includes(s)){a.push(s);saveTP()}L.querySelector('[data-next]').disabled=false;L.querySelector(`.dot[data-st="${s}"]`).classList.add('ok');side()};
+ st.a?st.a(box,done):done();$('#rlmQ').innerHTML='';$('#rlmGenBox').hidden=s!==m.S.length-1;
+ if(window.innerWidth<860)L.scrollIntoView({block:'start'})}
+$('#rlmLesson').addEventListener('click',e=>{const m=TR.find(x=>x.id===cur.m);if(e.target.closest('[data-prev]'))showT(m.id,cur.s-1);
+ if(e.target.closest('[data-next]')){if(cur.s<m.S.length-1)showT(m.id,cur.s+1);else{$('#rlmGenBox').hidden=false;$('#rlmQ').innerHTML='';for(let i=0;i<3;i++)renderQ(GEN[m.gen](),$('#rlmQ'));$('#rlmQ').scrollIntoView({block:'start'})}}
+ const dt=e.target.closest('[data-st]');if(dt)showT(m.id,+dt.dataset.st)});
+$('#rlmSide').addEventListener('click',e=>{const a=e.target.closest('[data-r]');if(a){e.preventDefault();showT(a.dataset.r,0)}});
+$('#rlmGen').onclick=()=>{const m=TR.find(x=>x.id===cur.m);$('#rlmQ').innerHTML='';renderQ(GEN[m.gen](),$('#rlmQ'))};
+
+const NIV=[['neg','m4','Negação'],['eq','m5','Equivalência'],['arg','m7','Argumentos'],['quant','m6','Todo/algum/nenhum'],['tt','m3','Tabela-verdade'],['cont','m8','Contagem'],['prob','m9','Probabilidade'],['conj','m10','Conjuntos'],['seq','m11','Sequências'],['pct','m12','Porcentagem'],['pct','m12','Porcentagem'],['r3','m13','Regra de três'],['r3','m13','Regra de três'],['juros','m14','Juros'],['mmc','m15','MMC, MDC e frações']];
+function nivel(){const box=$('#rlmQ');box.innerHTML='';$('#rlmGenBox').hidden=true;$('#rlmLesson').innerHTML=`<h2>Teste de nivelamento</h2><p>15 questões, uma ou duas de cada tema da prova. Responda sem consultar; se não souber, marque a que parecer melhor. No fim, a plataforma mostra por onde começar.</p>`;
+ const res=[];let n=0;NIV.forEach(([g,m,t],i)=>{const q=GEN[g]();q.src=`Nivelamento ${i+1}/15 · ${t}`;renderQ(q,box,{noConf:true,onAnswer:ok=>{res[i]=ok;n++;if(n===NIV.length)done()}})});
+ function done(){const by={};NIV.forEach(([g,m,t],i)=>{const k=m;by[k]=by[k]||{t,m,ok:0,n:0};by[k].n++;if(res[i])by[k].ok++});store.niv={d:today(),by};save();
+  const rows=Object.values(by);const weak=rows.filter(r=>r.ok<r.n);const tot=res.filter(Boolean).length;
+  const el=document.createElement('div');el.className='card';el.innerHTML=`<h3>Resultado: ${tot} de 15</h3><div class="bars">${rows.map(r=>`<div class="bar"><span>${r.t}</span><div class="tr"><span style="width:${r.ok/r.n*100}%;--c:var(${r.ok===r.n?'--ok':'--red'})"></span></div><em>${r.ok}/${r.n}</em></div>`).join('')}</div><p>${weak.length?'Comece pelos módulos em vermelho. A tela Hoje vai priorizá-los.':'Base sólida. Siga a trilha para fixar e use o gerador.'}</p><div class="row">${weak.map(r=>`<button class="btn sm ghost" data-r="${r.m}">${TR.find(x=>x.id===r.m).t}</button>`).join('')}</div>`;
+  box.prepend(el);el.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)showT(b.dataset.r,0)});el.scrollIntoView({block:'start'})}}
+$('#rlmSide').addEventListener('click',e=>{if(e.target.closest('[data-niv]')){e.preventDefault();nivel()}});
+
+/* parser de fórmulas */
+function parseF(s){const tk=s.replace(/<->|↔/g,' I ').replace(/->|→/g,' M ').replace(/[∧^&]/g,' & ').replace(/[∨|]|\bv\b/g,' | ').replace(/[~¬!]/g,' ~ ').replace(/[⊻]/g,' X ').replace(/\(/g,' ( ').replace(/\)/g,' ) ').trim().split(/\s+/);let i=0;
+ const peek=()=>tk[i],eat=t=>{if(tk[i]!==t)throw Error('esperado '+t);i++};
+ const prim=()=>{const t=tk[i++];if(t==='~')return N(prim());if(t==='('){const f=iff();eat(')');return f}if(/^[pqr]$/.test(t))return A(t);throw Error('símbolo inválido: '+(t||'fim'))};
+ const and=()=>{let f=prim();while(peek()==='&'){i++;f=B('and',f,prim())}return f};const or=()=>{let f=and();while(peek()==='|'||peek()==='X'){const o=tk[i++]==='X'?'xor':'or';f=B(o,f,and())}return f};
+ const imp=()=>{let f=or();if(peek()==='M'){i++;f=B('imp',f,imp())}return f};function iff(){let f=imp();while(peek()==='I'){i++;f=B('iff',f,imp())}return f}
+ const f=iff();if(i<tk.length)throw Error('sobrou: '+tk.slice(i).join(' '));return f}
+function subs(f,acc=[]){if(f.op!=='at'){if(f.a)subs(f.a,acc);if(f.b)subs(f.b,acc);acc.push(f)}return acc}
+function ttBuild(){const o=$('#ttOut');try{const f=parseF($('#ttIn').value);const s=JSON.stringify(f);const n=s.includes('"r"')?3:s.includes('"q"')?2:1;const sub=[];const seen=new Set();for(const x of subs(f)){const k=sym(x);if(!seen.has(k)){seen.add(k);sub.push(x)}}
+ const S=sig(f,n);o.innerHTML=`<div class="scroll">${ttTable(sub,n)}</div><p><b>${!S.includes('0')?'Tautologia':!S.includes('1')?'Contradição':'Contingência'}</b>: ${S.split('').filter(x=>x==='1').length} de ${1<<n} linhas verdadeiras.</p>`}catch(e){o.innerHTML=`<p class="note">Não entendi a expressão (${esc(e.message)}).</p>`}}
+
+/* ---------- leis ---------- */
+let LAWS=[];const LK={};
+const NOTE=/\s*\*\([^)]*\)\*|\s*\((?:“Caput”|"Caput"|Redação|Incluíd|Incluid|Acrescid|Revogad|Vide|Vigência|Regulamento|Renumerad|Promulga|Vetad|Produção|Declarad|Parágrafo|Inciso|Alínea|Artigo)[^)]*\)/g;
+const clean=s=>s.replace(NOTE,'').replace(/\*\*/g,'').replace(/\*([^*]+)\*/g,'$1').replace(/\s+/g,' ').trim();
+const MAPS={
+ l8080:[['Arts. 2º e 3º','saúde como direito fundamental; lista literal de determinantes e condicionantes'],['Art. 4º','conceito de SUS; iniciativa privada em caráter complementar'],['Arts. 5º e 6º','objetivos e campo de atuação (Ceis incluído pela Lei 15.471/2026)'],['Art. 7º','princípios e diretrizes: o artigo mais cobrado da lei'],['Arts. 8º a 14-B','direção única, consórcios, comissões intersetoriais, CIB e CIT, Conass e Conasems'],['Arts. 15 a 19','atribuições comuns e competências da direção nacional, estadual, municipal e do DF'],['Arts. 19-A a 19-J','saúde indígena, atendimento domiciliar, acompanhante'],['Arts. 19-M a 19-W','assistência terapêutica e incorporação de tecnologias'],['Arts. 20 a 26','serviços privados e participação complementar (filantrópicas com preferência)'],['Arts. 26-A a 26-H','telessaúde'],['Arts. 31 a 38','financiamento, conta especial, critérios de transferência, planejamento ascendente']],
+ l8142:[['Art. 1º','Conferência e Conselho de Saúde: periodicidade, composição, caráter, paridade dos usuários'],['Art. 2º','como os recursos do FNS são alocados'],['Art. 3º','repasse regular e automático; pelo menos 70% aos Municípios'],['Art. 4º','requisitos para receber: fundo, conselho, plano, relatório de gestão, contrapartida, comissão de PCCS'],['Art. 5º','portaria do Ministro para condições de aplicação']],
+ d7508:[['Art. 2º','definições (região de saúde, contrato organizativo, portas de entrada, comissões, mapa, rede, serviços especiais, protocolo)'],['Arts. 4º a 7º','regiões de saúde e conteúdo mínimo (art. 5º)'],['Arts. 8º a 14','portas de entrada e hierarquização'],['Arts. 15 a 19','planejamento ascendente e Mapa da Saúde'],['Arts. 20 a 29','RENASES e RENAME'],['Arts. 30 a 32','Comissões Intergestores'],['Arts. 33 a 41','Contrato Organizativo da Ação Pública da Saúde']],
+ lc141:[['Arts. 2º a 4º','o que conta e o que não conta como ação e serviço público de saúde'],['Arts. 5º a 11','mínimos por ente (compare o art. 5º com a CF, art. 198, § 2º, I)'],['Arts. 12 a 16','repasse ao Fundo de Saúde e aplicação'],['Arts. 17 a 22','rateio e movimentação dos recursos da União e dos Estados'],['Arts. 25 a 30','compensação de diferenças, vedações, planejamento'],['Arts. 31 a 36','transparência, escrituração, prestação de contas e relatório quadrimestral'],['Arts. 37 a 44','fiscalização, conselhos de saúde, cooperação da União']],
+ d1232:[['Arts. 1º e 2º','repasse independente de convênio; condições (fundo e plano aprovado pelo conselho)'],['Arts. 3º e 3º-A','fiscalização pelo conselho; margens de preferência (2024)'],['Arts. 4º e 5º','vedação a ações fora do plano; acompanhamento pelo SNA'],['Art. 10','ressarcimento pelos planos de saúde']],
+ cf:[['Arts. 1º a 4º','fundamentos, Poderes, objetivos fundamentais, relações internacionais'],['Art. 5º','direitos e garantias individuais e remédios constitucionais'],['Arts. 6º a 11','direitos sociais'],['Arts. 12 e 13','nacionalidade'],['Arts. 14 a 17','direitos políticos e partidos'],['Arts. 18 a 24','organização político-administrativa e competências da União'],['Arts. 37 a 41','administração pública e servidores'],['Arts. 196 a 200','saúde (art. 198, IV, incluído pela EC 140/2026)']],
+ l8745:[['Art. 9º','vedações ao contratado e prazo de recontratação (Lei 15.367/2026)'],['Art. 10','sindicância em 30 dias, com ampla defesa'],['Art. 11','dispositivos da Lei 8.112 aplicáveis'],['Art. 12','extinção do contrato e indenização'],['Edital','cobra os arts. 8º a 12; o treino usa só esse trecho']],
+ l13460:[['Arts. 5º e 6º','diretrizes e direitos básicos do usuário'],['Art. 7º','Carta de Serviços ao Usuário'],['Arts. 9º a 12','manifestações'],['Arts. 13 a 17','ouvidorias'],['Arts. 18 a 22','conselhos de usuários'],['Arts. 23 e 24','avaliação continuada']],
+ l8112:[['Arts. 5º a 32','provimento, posse e exercício, estabilidade, formas de provimento'],['Arts. 33 a 39','vacância, remoção, redistribuição, substituição'],['Arts. 116 e 117','deveres e proibições'],['Arts. 118 a 126','acumulação e responsabilidades'],['Arts. 127 a 142','penalidades e prescrição'],['Arts. 143 a 182','processo disciplinar']]};
+const TRAVA=/(?<![\p{L}\p{N}])(deverá|deverão|poderá|poderão|vedad[ao]s?|é vedad[ao]|exclusivamente|obrigatoriamente|preferencialmente|privativamente|salvo|exceto|ressalvad[ao]s?|mínim[ao]s?|máxim[ao]s?|anualmente|quadrimestr\w+|semestr\w+|paritária|deliberativo|consultivo|permanente|independentemente|vinte e quatro|trinta|sessenta|noventa|cento e \w+|\d+ ?% ?\([^)]*\)|\d+ ?\([^)]*\))(?![\p{L}\p{N}])/gu;
+let curLaw='l8142';
+function artHTML(a,L,hl){const rev=/^\*\*Art\.[^*]*\*\*\s*\*?\(?(VETADO|Revogad|Vide|Artigo declarado)/i.test(a.t[0]);
+ const ps=a.t.map(l=>{let h=esc(l).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');h=h.replace(/\*\(([^)]*)\)\*/g,'<span class="nt">($1)</span>').replace(/\*([^*]+)\*/g,'<i>$1</i>');if(hl==='marca')h=h.replace(TRAVA,'<mark>$1</mark>');else if(hl==='lacuna')h=h.replace(TRAVA,m=>`<button class="cloze" data-w="${m}" aria-label="lacuna, toque para revelar">${'\u2007'.repeat(Math.min(16,Math.max(5,m.length)))}</button>`);return `<p>${h}</p>`}).join('');
+ return `<div class="art${rev?' rev':''}" id="a-${L.key}-${a.id.replace(/\W/g,'')}">${ps}${rev?'':`<div class="aact"><button class="btn sm ghost" data-train="${L.key}|${esc(a.id)}">Treinar este artigo</button></div>`}</div>`}
+function showLaw(k,focus){curLaw=k;const L=LK[k];if(!L)return;
+ $('#lawChips').innerHTML=LAWS.map(x=>`<button class="chip ${x.key===k?'on':''}" data-law="${x.key}">${x.name}</button>`).join('');
+ $('#mapT').textContent='Mapa de prova · '+L.name;$('#mapL').innerHTML=(MAPS[k]||[]).map(m=>`<li><b>${m[0]}</b> — ${m[1]}</li>`).join('');
+ $('#lawMeta').innerHTML=`Versão do texto: ${esc(L.versao)} · capturado em ${esc(L.baixado)} · <a href="${esc(L.fonte)}">fonte oficial</a>`;
+ const q=$('#lawSearch').value.trim().toLowerCase();const hl=($('input[name=lm]:checked')||{}).value||'lacuna';let last='';
+ const html=L.arts.filter(a=>!q||a.t.join(' ').toLowerCase().includes(q)).map(a=>{const h=(a.h||'').split(' · ').pop();const head=h&&h!==last?`<div class="h">${esc(h)}</div>`:'';last=h;return head+artHTML(a,L,hl)}).join('');
+ $('#lawText').innerHTML=html||'<p class="note">Nada encontrado.</p>';const nC=$$('#lawText .cloze').length;$('#clozeN').textContent=hl==='lacuna'?`${nC} lacunas. Tente lembrar a palavra antes de tocar: lembrar é o que fixa.`:hl==='marca'?'Marca-texto ajuda a localizar, mas grifar sozinho rende pouco. Use as lacunas para revisar.':'';
+ if(focus){const el=document.getElementById('a-'+k+'-'+focus.replace(/\W/g,''));if(el)el.scrollIntoView({block:'start'})}}
+$('#lawChips').addEventListener('click',e=>{const b=e.target.closest('[data-law]');if(b)showLaw(b.dataset.law)});
+$('#lawSearch').addEventListener('input',()=>showLaw(curLaw));$$('input[name=lm]').forEach(r=>r.addEventListener('change',()=>showLaw(curLaw)));
+$('#lawText').addEventListener('click',e=>{const c=e.target.closest('.cloze');if(c&&!c.classList.contains('shown')){c.textContent=c.dataset.w;c.classList.add('shown')}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){const [k,a]=g.dataset.goto.split('|');location.hash='lei';setTimeout(()=>showLaw(k,a),30)}
+ const t=e.target.closest('[data-train]');if(t){const [k,a]=t.dataset.train.split('|');const q=travaQ([k],a);const box=t.closest('.art');const old=box.querySelector('.q');if(old)old.remove();if(q)renderQ(q,box);else{t.textContent='Sem palavra-trava treinável aqui';t.disabled=true}}});
+
+/* ---------- motor de troca de palavra ---------- */
+const W=(s,f='u')=>new RegExp('(?<![\\p{L}\\p{N}])(?:'+s+')(?![\\p{L}\\p{N}])',f);
+const N2W={2:'dois',3:'três',4:'quatro',5:'cinco',6:'seis',10:'dez',12:'doze',15:'quinze',20:'vinte',24:'vinte e quatro',25:'vinte e cinco',30:'trinta',36:'trinta e seis',48:'quarenta e oito',60:'sessenta',90:'noventa',120:'cento e vinte',180:'cento e oitenta'};
+const NUMW=['dois','três','quatro','cinco','seis','dez','doze','quinze','trinta','sessenta','setenta','noventa','cento e vinte','cento e oitenta'];
+const RULES=[
+ ['não poderá','poderá'],['não poderão','poderão'],['deverá','poderá'],['poderá','deverá'],['deverão','poderão'],['poderão','deverão'],
+ ['é vedada','é permitida'],['é vedado','é permitido'],['São vedadas','São permitidas'],['São vedados','São permitidos'],['vedada','permitida'],['vedado','permitido'],['vedadas','permitidas'],['vedados','permitidos'],['permitida','vedada'],['permitido','vedado'],
+ ['exclusivamente','preferencialmente'],['preferencialmente','exclusivamente'],['obrigatoriamente','facultativamente'],['obrigatória','facultativa'],['obrigatório','facultativo'],
+ ['mínimo','máximo'],['mínima','máxima'],['máximo','mínimo'],['máxima','mínima'],['anualmente','semestralmente'],['quadrimestre','semestre'],['quadrimestral','semestral'],['semestral','anual'],
+ ['deliberativo','consultivo'],['paritária','proporcional'],['permanente','eventual'],['ascendente','descendente'],['descentralização','centralização'],['gratuita','onerosa'],['gratuito','oneroso'],['igualitário','prioritário'],
+ ['O Conselho de Saúde','A Conferência de Saúde'],['A Conferência de Saúde','O Conselho de Saúde'],['o Conselho de Saúde','a Conferência de Saúde'],['a Conferência de Saúde','o Conselho de Saúde'],['do Conselho de Saúde','da Conferência de Saúde'],['da Conferência de Saúde','do Conselho de Saúde'],['Conselho Nacional de Saúde','Ministério da Saúde'],['Ministério da Saúde','Conselho Nacional de Saúde'],['Tripartite','Bipartite'],['Bipartite','Tripartite'],
+ ['direção nacional','direção estadual'],['direção estadual','direção municipal'],['direção municipal','direção estadual'],['independentemente de convênio','mediante convênio'],['regular e automática','voluntária e condicionada'],['regular e automático','voluntário e condicionado'],
+ ['privativamente','concorrentemente'],['lei complementar','lei ordinária'],['brasileiros natos','brasileiros naturalizados'],['brasileiro nato','brasileiro naturalizado'],['habeas corpus','habeas data'],['habeas data','habeas corpus'],['mandado de segurança','mandado de injunção'],['mandado de injunção','mandado de segurança'],
+ ['tem como fundamentos','tem como objetivos fundamentais'],['Constituem objetivos fundamentais','Constituem fundamentos'],['inafiançável','afiançável'],['inafiançáveis','afiançáveis'],['imprescritível','prescritível'],['imprescritíveis','prescritíveis'],
+ ['demissão','suspensão',['l8112']],['advertência','suspensão',['l8112']],['cassação','demissão',['l8112']],['posse','exercício',['l8112']],['sindicância','inquérito policial',['l8745']],['sem direito a indenizações','com direito a indenizações'],['metade','totalidade'],['exceto','inclusive'],['dias úteis','dias corridos'],['dias corridos','dias úteis']];
+function mutate(text,key){const cands=[];
+ for(const r of RULES){if(r[2]&&!r[2].includes(key))continue;const re=W(r[0]);const m=re.exec(text);if(m){cands.push({i:m.index,from:m[0],to:r[1]})}}
+ const dp=/(\d+)(\s?%)?\s*\(([^)\d]+)\)/.exec(text);
+ if(dp){const n=+dp[1];const ks=Object.keys(N2W).map(Number).filter(x=>x!==n&&x>n/3&&x<n*3+3);if(ks.length){const k=pick(ks);const pct=!!dp[2];cands.push({i:dp.index,from:dp[0],to:pct?`${k}% (${N2W[k]} por cento)`:`${k} (${N2W[k]})`});cands.push(cands[cands.length-1])}}
+ else{for(const w of NUMW){const m=W(w).exec(text);if(m){const o=NUMW.filter(x=>x!==w);const to=o[Math.min(o.length-1,NUMW.indexOf(w)+rnd(2))];cands.push({i:m.index,from:m[0],to});cands.push({i:m.index,from:m[0],to});break}}}
+ const c=cands.filter(x=>x.to!==x.from);if(!c.length)return null;const ch=pick(c);
+ return{txt:text.slice(0,ch.i)+ch.to+text.slice(ch.i+ch.from.length),i:ch.i,from:ch.from,to:ch.to}}
+const UNITS={};
+function units(key){if(UNITS[key])return UNITS[key];const L=LK[key];const out=[];
+ for(const a of L.arts){if(key==='l8745'&&!(a.n>=8&&a.n<=12))continue;const cap=clean(a.t[0]).replace(/^Art\.\s*[\dº°A-Z.-]+\s*/,'');
+  if(/^(\(?VETADO|Revogad|Esta Lei|Este Decreto|Revogam-se|São revogad|Ficam revogad)/i.test(cap))continue;
+  a.t.forEach((l,i)=>{if(/VETADO|Revogad|inconstitucional|^\*?\(Vide/i.test(l))return;let t=clean(l);if(i===0)t=cap;if(t.length<45||t.length>460)return;
+   const isCap=i===0;const lead=isCap?'':(t.match(/^(§ ?\d+[º°o]?\.?|Parágrafo único\.?|[IVXLC]+ ?[-–]|[a-z]\))\s*/)||[''])[0];const sub=/^([IVXLC]+ ?[-–]|[a-z]\))/.test(lead);
+   out.push({key,art:a.id.replace(/\.$/,''),txt:isCap?t:t.slice(lead.length),lead,ctx:isCap||!sub?'':cap.length>150?cap.slice(0,150).replace(/\s\S*$/,'')+' …':cap})})}
+ return UNITS[key]=out}
+const altHTML=(u,t)=>`${u.ctx?`<span class="ctx">${esc(u.ctx)}</span> `:''}${esc(t)}`;
+function diffHTML(u,m){const t=u.txt;return `<div class="lei"><b>${esc(LK[u.key].name)}, ${esc(u.art)}${u.lead?' — '+esc(u.lead.replace(/\s*[-–]\s*$/,'')):''}</b><br>${esc(t.slice(0,m.i))}<mark>${esc(m.from)}</mark>${esc(t.slice(m.i+m.from.length))}<br><span class="note">Na alternativa: </span><s class="err">${esc(m.from)}</s> → <ins class="cor">${esc(m.to)}</ins></div>`}
+function travaQ(keys,onlyArt){const key=pick(keys);const L=LK[key];let U=units(key);if(!U.length)return null;
+ let focusU=null;if(onlyArt){const id=onlyArt.replace(/\.$/,'');focusU=shuf(U.filter(u=>u.art===id)).find(u=>mutate(u.txt,key));if(!focusU)return null}
+ const correta=onlyArt?true:Math.random()<.55;const used=new Set();const opts=[];let tries=0;
+ const pickU=(needMut,forced)=>{while(tries++<400){const u=forced||pick(U);forced=null;if(used.has(u.art+u.txt))continue;if(!onlyArt&&opts.some(o=>o.u.art===u.art)&&U.length>30)continue;if(needMut){const m=mutate(u.txt,key);if(!m)continue;used.add(u.art+u.txt);return{u,m}}used.add(u.art+u.txt);return{u,m:null}}return null};
+ if(correta){for(let i=0;i<4;i++){const x=pickU(true,i===0?focusU:null);if(!x)return null;opts.push(x)}const lit=pickU(false);if(!lit)return null;opts.push(lit)}
+ else{for(let i=0;i<4;i++){const x=pickU(false);if(!x)return null;opts.push(x)}const x=pickU(true);if(!x)return null;opts.push(x)}
+ const all=shuf(opts);const ans=all.findIndex(o=>correta?!o.m:!!o.m);
+ const nm=key==='cf'?'a Constituição Federal':key==='lc141'?'a Lei Complementar nº 141/2012':key[0]==='d'?'o '+L.name.replace('Decreto','Decreto nº'):'a '+L.name.replace('Lei','Lei nº');
+ const ex=all.map((o,i)=>o.m?`<p><b>${LET[i]})</b> errada.</p>${diffHTML(o.u,o.m)}`:`<p><b>${LET[i]})</b> literal: ${esc(L.name)}, ${esc(o.u.art)}${o.u.lead?' — '+esc(o.u.lead.replace(/\s*[-–]\s*$/,'')):''}.</p>`).join('');
+ return{area:L.area,src:`${L.name} · troca de palavra-trava${onlyArt?' · '+onlyArt:''}`,stem:`De acordo com ${nm}, assinale a alternativa <b>${correta?'CORRETA':'INCORRETA'}</b>.`,opts:all.map(o=>altHTML(o.u,o.m?o.m.txt:o.u.txt)),ans,expl:ex}}
+
+/* ---------- treino ---------- */
+const SRC=[['SUS · todas (peso da prova)','sus'],['Lei 8.080/1990','l8080'],['Lei 8.142/1990','l8142'],['Decreto 7.508/2011','d7508'],['LC 141/2012','lc141'],['Decreto 1.232/1994','d1232'],['Constituição (arts. 1º–43 e 196–200)','cf'],['Lei 8.745/1993 (arts. 8º–12)','l8745'],['Lei 13.460/2017','l13460'],['Lei 8.112/1990','l8112']];
+$('#trSrc').innerHTML=SRC.map(s=>`<option value="${s[1]}">${s[0]}</option>`).join('');
+const SUSW=[['l8080',7],['d7508',4],['lc141',4],['l8142',3],['d1232',2]];
+const susPick=()=>{let r=rnd(20);for(const [k,w] of SUSW){if(r<w)return k;r-=w}return'l8080'};
+function genFrom(v){const k=v==='sus'?susPick():v;let q=null,t=0;while(!q&&t++<8)q=travaQ([k]);return q}
+$('#trGo').onclick=()=>{const q=genFrom($('#trSrc').value);$('#trQ').innerHTML='';q?renderQ(q,$('#trQ')):($('#trQ').innerHTML='<p class="note">Não consegui montar a questão; tente de novo.</p>')};
+const rlmAny=()=>GEN[pick(['neg','neg','eq','arg','quant','cont','prob','conj','tt','seq','pct','pct','r3','r3','juros','mmc'])]();
+$('#goHoje').onclick=()=>{location.hash='hoje'};
+
+/* ---------- simulado ---------- */
+let sim=null,timer=null;
+$('#simGo').onclick=()=>{const box=$('#simBox');box.innerHTML='';const qs=[];
+ for(let i=0;i<5;i++)qs.push(rlmAny());for(let i=0;i<5;i++)qs.push(genFrom('cf'));for(let i=0;i<5;i++)qs.push(genFrom(pick(['l8745','l13460','l8112','l8745'])));
+ for(const [k,w] of SUSW)for(let i=0;i<w;i++)qs.push(genFrom(k));
+ sim={qs:qs.filter(Boolean),els:[],end:Date.now()+157*60e3};sim.qs.forEach((q,i)=>{const el=renderQ(Object.assign(q,{src:`Questão ${i+1} · ${q.src.split(' · ')[0]}`}),box,{exam:true});sim.els.push(el)});
+ $('#simEnd').hidden=false;clearInterval(timer);timer=setInterval(tick,1000);tick();box.scrollIntoView({block:'start'})};
+function tick(){if(!sim)return;const s=Math.max(0,Math.round((sim.end-Date.now())/1000));$('#simTimer').textContent=`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;if(!s)finish()}
+function finish(){if(!sim)return;clearInterval(timer);const by={};let ok=0;
+ sim.qs.forEach((q,i)=>{const el=sim.els[i];el.dataset.done=1;const c=q.chosen??null;const r=reveal(el,q,c,c!=null);if(c==null){const s=by[q.area]||(by[q.area]={ok:0,n:0});s.n++}else{const s=by[q.area]||(by[q.area]={ok:0,n:0});s.n++;if(r){s.ok++;ok++}}});
+ const pts=ok*2,max=sim.qs.length*2;const zero=Object.entries(by).filter(([k,s])=>s.ok===0).map(([k])=>AREAS[k][0]);
+ const res=document.createElement('div');res.className='card';res.innerHTML=`<h3>Resultado: ${ok} de ${sim.qs.length} · ${pts} de ${max} pontos</h3><div class="bars">${Object.entries(by).map(([k,s])=>`<div class="bar"><span>${AREAS[k][0]}</span><div class="tr"><span style="width:${s.ok/s.n*100}%;--c:var(${AREAS[k][1]})"></span></div><em>${s.ok}/${s.n}</em></div>`).join('')}</div><p>${zero.length?`<b style="color:var(--red)">Zerou: ${zero.join(', ')} — seria eliminado.</b> `:''}Projeção com Português 4/5: ${pts+8} de 80 pontos (meta 70; mínimo 40).</p>`;
+ $('#simBox').prepend(res);$('#simEnd').hidden=true;sim=null;res.scrollIntoView({block:'start'})}
+$('#simEnd').onclick=finish;
+
+/* ---------- fontes ---------- */
+const FONTES=[['Edital nº 1/2026 — PSS SAA/MS (DOU 12/11/2026)','https://arquivos-site.avalia.org.br/publicacoes/4d4109d8-47c1-41de-9cdf-6a52ce052834.pdf','Conteúdo programático, Tabela 10.1, eliminação (10.4), títulos.'],
+ ['Perfil da banca Instituto Avalia — Folha Dirigida/Qconcursos (jun/2026)','https://folha.qconcursos.com/n/concursos-instituto-avalia-perfil','Origem no AOCP, 5 alternativas, troca de palavra em lei seca, temas de RLM.'],
+ ['Gran Questões — Instituto Avalia','https://questoes.grancursosonline.com.br/concursos/instituto-avalia','Acervo próprio da banca (≈95 questões).'],
+ ['Acervo ctresb/leis (Markdown das normas)','https://github.com/ctresb/leis','Fonte do texto exibido aqui: Lei 8.080, 8.142, LC 141, 8.745, 13.460, 8.112 compiladas (13/10/2026); CF compilada do Planalto (20/10/2026); decretos em versão original (16/10/2026).'],
+ ['leis-mcp (busca de texto exato de normas)','https://github.com/mazulo/leis-mcp','Servidor MCP que lê o mesmo acervo; útil para a Apostila Viva.'],
+ ['Planalto — Lei 8.080 compilada','https://www.planalto.gov.br/ccivil_03/leis/l8080.htm',''],['Planalto — Lei 8.142','https://www.planalto.gov.br/ccivil_03/leis/l8142.htm',''],['Planalto — Decreto 7.508','https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/decreto/d7508.htm','Art. 26 alterado pelo Decreto 11.161/2022: leia no Planalto.'],['Planalto — LC 141','https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp141.htm',''],['Planalto — Decreto 12.218/2024 (insere art. 3º-A no Decreto 1.232)','https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/decreto/d12218.htm',''],
+ ['Planalto — Decreto 9.094/2017','https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/decreto/d9094.htm','Não incluído no treino: o acervo só tem a versão original e o decreto foi muito alterado (Decretos 9.723/2019, 10.178/2019, 10.279/2020, 10.332/2020). Leia o compilado.'],
+ ['Planalto — Lei 14.133/2021','https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm','Não incluída: o acervo não tinha o texto compilado. Edital pede revisão leve; você já usa a lei no trabalho.'],
+ ['Lei 15.471/2026 (Ceis)','https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15471.htm','Alterou a Lei 8.080 (art. 6º) e a Lei 14.133.']];
+$('#fontesBox').innerHTML=`<div class="grid2">${FONTES.map(f=>`<div class="card"><h3 style="font-size:16px"><a href="${f[1]}">${f[0]}</a></h3>${f[2]?`<p class="note">${f[2]}</p>`:''}</div>`).join('')}</div><div class="card" style="margin-top:18px"><h3>Limites deste laboratório</h3><p>As questões de legislação são montadas a partir do texto legal, trocando uma palavra-trava. Isso treina a leitura atenta que a banca cobra, mas não substitui resolver provas reais do Avalia e do AOCP. Português não está aqui. Uma troca pode, raramente, gerar frase que coincide com outro dispositivo; na dúvida, o gabarito mostra o artigo de origem. O texto exibido é uma conversão automática: se algo parecer estranho, confira no link oficial e me mande o trecho.</p></div>`;
+
+/* ---------- MATEMÁTICA: geradores ---------- */
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pc=v=>String(Math.round(v*100)/100).replace('.',',')+'%';
+function moneyQ(src,stem,c,ds,expl){const k=x=>Math.round(x*100);const seen=new Set([k(c)]),o=[];for(const d of ds)if(d>0&&!seen.has(k(d))){seen.add(k(d));o.push(d)}let j=1;while(o.length<4){const x=c*(1+j*.07*(j%2?1:-1));j++;if(!seen.has(k(x))){seen.add(k(x));o.push(Math.round(x*100)/100)}}const all=shuf([c,...o.slice(0,4)]);return{area:'RLM',src,stem,opts:all.map(brl),ans:all.indexOf(c),expl}}
+RL.pct=()=>{const t=rnd(5);
+ if(t===0){const p=pick([5,10,12,15,20,25,30,35,40,45,60,75]),v=pick([80,120,200,240,360,480,600,800,1200]);const c=p*v/100;return numQ('RLM · Porcentagem',`Quanto é ${p}% de ${fmt(v)}?`,c,[v*p/10,v-c,c+p,c/2,c*2],`<p>${p}% = ${p}/100. Então ${p}/100 × ${fmt(v)} = <b>${fmt(c)}</b>. Atalho: 10% é só andar a vírgula uma casa (${fmt(v/10)}).</p>`)}
+ if(t===1){const p=pick([10,15,20,25,30,40]),v=pick([200,400,500,800,1000,1500,2400]);const c=v*(1+p/100);return moneyQ('RLM · Porcentagem',`Um repasse de ${brl(v)} recebe aumento de ${p}%. O novo valor é:`,c,[v*p/100,v*(1-p/100),v+p,v*(1+p/10)],`<p>Aumento de ${p}% = multiplicar por ${String(1+p/100).replace('.',',')}. ${brl(v)} × ${String(1+p/100).replace('.',',')} = <b>${brl(c)}</b>.</p>`)}
+ if(t===2){const p=pick([10,15,20,25,30,40]),v=pick([200,400,500,800,1000,1500,2400]);const c=v*(1-p/100);return moneyQ('RLM · Porcentagem',`Um produto de ${brl(v)} tem desconto de ${p}%. Passa a custar:`,c,[v*p/100,v*(1+p/100),v-p,v*(1-p/1000)],`<p>Desconto de ${p}% = multiplicar por ${String(1-p/100).replace('.',',')}. ${brl(v)} × ${String(1-p/100).replace('.',',')} = <b>${brl(c)}</b>.</p>`)}
+ if(t===3){const a=pick([40,50,80,100,120,200,250,400]),p=pick([10,20,25,50,-10,-20,-25,-40]);const b=a*(1+p/100);const c=p;const f=x=>(x>0?'aumento de ':'redução de ')+Math.abs(x)+'%';const ds=[...new Set([-p,p/2,p*2,Math.round((a-b)/b*100),p+10,p-10,-p/2])].filter(x=>x!==p&&x!==0);const all=shuf([c,...ds.slice(0,4)]);
+  return{area:'RLM',src:'RLM · Variação percentual',stem:`Um indicador passou de ${fmt(a)} para ${fmt(b)}. Houve:`,opts:all.map(f),ans:all.indexOf(c),expl:`<p>Variação = (novo − antigo) ÷ antigo = (${fmt(b)} − ${fmt(a)}) ÷ ${fmt(a)} = ${String((b-a)/a).replace('.',',')} = <b>${f(p)}</b>. Divida sempre pelo valor <b>antigo</b>.</p>`}}
+ const tot=pick([20,25,40,50,80,200]),p=pick([10,20,25,40,50,60,75]);const x=tot*p/100;return numQ('RLM · Porcentagem',`De ${tot} processos analisados, ${x} foram aprovados. Qual o percentual de aprovação?`,p,[x,100-p,tot-x,Math.round(x/tot*10),p/2],`<p>Parte ÷ todo × 100 = ${x} ÷ ${tot} × 100 = <b>${p}%</b>.</p>`,v=>v+'%')};
+RL.r3=()=>{const t=rnd(3);
+ if(t===0){const q1=pick([2,3,4,5,6]),u=pick([3,4,6,7.5,8,12]),q2=pick([7,9,10,11,14,15]);const c=q2*u;return numQ('RLM · Regra de três simples',`Se ${q1} kg de um insumo custam ${brl(q1*u)}, quanto custam ${q2} kg?`,c,[q1*u*q2,q1*u/q2,q1*u+q2,c+u,q2*q1],`<p>Grandezas <b>diretas</b> (mais kg, mais caro): ${q1}/${q2} = ${brl(q1*u)}/x → x = ${brl(q1*u)} × ${q2} ÷ ${q1} = <b>${brl(c)}</b>.</p>`,brl)}
+ if(t===1){const P=[[6,10,4],[4,15,6],[8,9,12],[5,12,6],[10,6,12],[3,20,5],[12,5,10]];const [m1,d1,m2]=pick(P);const c=m1*d1/m2;return numQ('RLM · Regra de três inversa',`${m1} servidores analisam um lote de processos em ${d1} dias. Em quantos dias ${m2} servidores, no mesmo ritmo, analisam o mesmo lote?`,c,[m2*d1/m1,d1+m1-m2,d1*m2,c+2,d1],`<p>Grandezas <b>inversas</b> (mais servidores, menos dias). Multiplique em linha: ${m1} × ${d1} = ${m2} × x → x = ${m1*d1} ÷ ${m2} = <b>${c}</b>. Se fizesse direta, daria ${fmt(m2*d1/m1)}: armadilha.</p>`,v=>fmt(v)+' dias')}
+ const C=[[5,8,200,10,10,4,400],[4,6,120,10,8,6,240],[6,8,240,8,12,4,240],[3,6,90,10,6,5,120],[10,6,300,5,5,6,300]];const [s1,h1,p1,d1,s2,h2,p2]=pick(C);const c=d1*(p2/p1)*(s1/s2)*(h1/h2);
+ return numQ('RLM · Regra de três composta',`${s1} servidores, trabalhando ${h1} h por dia, analisam ${p1} processos em ${d1} dias. Quantos dias ${s2} servidores, trabalhando ${h2} h por dia, levam para analisar ${p2} processos?`,c,[d1*(p2/p1)*(s2/s1)*(h2/h1),d1*(p1/p2)*(s1/s2)*(h1/h2),d1,d1*p2/p1,c*2],`<p>Compare cada grandeza com <b>dias</b>: mais processos → mais dias (direta: × ${p2}/${p1}); mais servidores → menos dias (inversa: × ${s1}/${s2}); mais horas → menos dias (inversa: × ${h1}/${h2}). x = ${d1} × ${p2}/${p1} × ${s1}/${s2} × ${h1}/${h2} = <b>${fmt(c)}</b>.</p>`,v=>fmt(v)+' dias')};
+RL.juros=()=>{const t=rnd(3);
+ if(t===0){const C=pick([1000,2000,3000,5000,8000]),i=pick([1,2,3,4,5]),n=pick([3,4,6,8,10,12]);const J=C*i*n/100;return moneyQ('RLM · Juros simples',`Um capital de ${brl(C)} é aplicado a juros simples de ${i}% ao mês por ${n} meses. Os juros obtidos são:`,J,[C+J,C*((1+i/100)**n-1),C*i/100,J*2,C*i*n/1000],`<p>Juros simples: J = C × i × t = ${brl(C)} × ${i/100} × ${n} = <b>${brl(J)}</b>. O montante seria C + J = ${brl(C+J)}.</p>`)}
+ if(t===1){const C=pick([1000,2000,5000,10000]),i=pick([10,20]),n=pick([2,3]);const M=Math.round(C*(1+i/100)**n*100)/100;return moneyQ('RLM · Juros compostos',`Um capital de ${brl(C)} é aplicado a juros compostos de ${i}% ao ano por ${n} anos. O montante será:`,M,[C*(1+i*n/100),M-C,C*(1+i/100)*n,C*(1+(i/100)**n)],`<p>Compostos: M = C × (1 + i)<sup>t</sup> = ${brl(C)} × ${String(1+i/100).replace('.',',')}<sup>${n}</sup> = ${brl(C)} × ${String(Math.round((1+i/100)**n*1e4)/1e4).replace('.',',')} = <b>${brl(M)}</b>. Em juros simples seriam ${brl(C*(1+i*n/100))}: a diferença são os “juros sobre juros”.</p>`)}
+ const C=pick([1000,2000,4000]),i=pick([10,20]);const s=C*(1+2*i/100),c=C*(1+i/100)**2;const d=Math.round((c-s)*100)/100;return moneyQ('RLM · Juros simples × compostos',`${brl(C)} aplicados por 2 anos a ${i}% ao ano. Quanto o regime composto rende a mais que o simples?`,d,[c-C,s-C,C*i/100,d*2],`<p>Simples: ${brl(C)} × (1 + 2 × ${String(i/100).replace('.',',')}) = ${brl(s)}. Compostos: ${brl(C)} × ${String(1+i/100).replace('.',',')}² = ${brl(c)}. Diferença: <b>${brl(d)}</b> (= juros do 1º ano rendendo ${i}% no 2º).</p>`)};
+const mdc=(a,b)=>b?mdc(b,a%b):a,mmc=(a,b)=>a*b/mdc(a,b);
+RL.mmc=()=>{const t=rnd(3);
+ if(t===0){const [a,b]=pick([[4,6],[6,8],[8,12],[10,15],[12,18],[9,12],[15,20]]);const c=mmc(a,b);return numQ('RLM · MMC',`Dois ônibus saem juntos de um terminal às 7h. Um sai a cada ${a} minutos e o outro a cada ${b}. Depois de quantos minutos voltam a sair juntos?`,c,[a*b,mdc(a,b),a+b,c*2,Math.max(a,b)],`<p>“Voltar a coincidir” é <b>MMC</b>. Múltiplos de ${a}: ${[1,2,3,4,5,6].map(x=>x*a).join(', ')}… Múltiplos de ${b}: ${[1,2,3,4].map(x=>x*b).join(', ')}… Primeiro comum: <b>${c}</b>.</p>`,v=>v+' min')}
+ if(t===1){const [a,b]=pick([[48,72],[36,60],[24,40],[30,45],[42,56],[60,90]]);const c=mdc(a,b);return numQ('RLM · MDC',`Um almoxarifado tem ${a} canetas e ${b} blocos e quer montar kits iguais, com o maior número possível de kits e sem sobra. Quantos kits?`,c,[mmc(a,b),a+b,c/2,c*2,b-a],`<p>“Dividir em partes iguais, o maior possível” é <b>MDC</b>. Divisores comuns de ${a} e ${b}; o maior é <b>${c}</b>. Cada kit leva ${a/c} canetas e ${b/c} blocos.</p>`,v=>v+' kits')}
+ const S=pick([1200,2400,3600,4800,6000]);const [x,y]=pick([[3,4],[4,6],[3,6],[5,10],[4,5]]);const rest=S*(1-1/x-1/y);return moneyQ('RLM · Frações',`Kaio gastou 1/${x} do salário com aluguel e 1/${y} com alimentação, e sobraram ${brl(rest)}. Qual o salário?`,S,[rest*x,rest*y,rest*(x+y)/(x*y),rest+S/x,S*1.2],`<p>Ponha no mesmo denominador (MMC de ${x} e ${y} = ${mmc(x,y)}): 1/${x} + 1/${y} = ${mmc(x,y)/x}/${mmc(x,y)} + ${mmc(x,y)/y}/${mmc(x,y)} = ${mmc(x,y)/x+mmc(x,y)/y}/${mmc(x,y)}. Sobra ${mmc(x,y)-mmc(x,y)/x-mmc(x,y)/y}/${mmc(x,y)} do salário = ${brl(rest)}. Cada 1/${mmc(x,y)} vale ${brl(rest/(mmc(x,y)-mmc(x,y)/x-mmc(x,y)/y))}; salário = ${mmc(x,y)} × isso = <b>${brl(S)}</b>.</p>`)};
+Object.assign(GEN,{pct:RL.pct,r3:RL.r3,juros:RL.juros,mmc:RL.mmc});
+
+/* ---------- MATEMÁTICA: trilha do zero ---------- */
+TR.push(
+{id:'m12',t:'12. Porcentagem do zero',grp:'Matemática',gen:'pct',S:[
+ {h:`<h2>Porcentagem é “a cada 100”</h2><p><b>25%</b> quer dizer 25 de cada 100. É só uma fração com denominador 100: 25/100, que simplifica para 1/4, que em decimal é 0,25. Três jeitos de escrever a mesma coisa.</p><p>Abaixo há 100 quadradinhos. <b>Pinte exatamente 25%</b> tocando neles.</p>`,
+  a:(b,d)=>{b.innerHTML=`<div class="g100">${Array(100).fill('<button class="sq" aria-label="quadradinho"></button>').join('')}</div><p class="note">Pintados: <b class="pn">0</b> de 100 = <b class="pp">0%</b></p><div class="row"><button class="btn sm ghost" data-fill="10">Pintar uma linha (10)</button><button class="btn sm ghost" data-clr>Limpar</button></div>`;let n=0,ok=false;
+   const up=()=>{b.querySelector('.pn').textContent=n;b.querySelector('.pp').textContent=n+'%';if(n===25&&!ok){ok=true;say(b,'✓ 25 de 100 = 25% = 1/4 = 0,25. Repare: são duas linhas e meia, ou um quarto do quadrado.',true);d()}};
+   b.addEventListener('click',e=>{const s=e.target.closest('.sq');if(s){s.classList.toggle('on');n+=s.classList.contains('on')?1:-1;up()}
+    if(e.target.closest('[data-fill]')){const off=[...b.querySelectorAll('.sq:not(.on)')].slice(0,10);off.forEach(x=>x.classList.add('on'));n+=off.length;up()}
+    if(e.target.closest('[data-clr]')){b.querySelectorAll('.sq.on').forEach(x=>x.classList.remove('on'));n=0;up()}})}},
+ {h:`<h2>As porcentagens que você precisa saber de cor</h2><p>Estas aparecem em quase toda prova. Ligue cada porcentagem à fração equivalente arrastando as peças.</p><p>Dica: 50% é metade, 25% é metade da metade, 10% é dividir por 10, 20% é o dobro de 10%.</p>`,
+  a:(b,d)=>match(b,[['50%','1/2'],['25%','1/4'],['75%','3/4'],['20%','1/5'],['10%','1/10']],d)},
+ {h:`<h2>O atalho dos 10%</h2><p>Para achar 10% de qualquer número, ande com a vírgula uma casa para a esquerda: 10% de 350 = 35. A partir daí você monta o resto: 5% é metade de 10%; 15% = 10% + 5%; 30% = 3 × 10%.</p>`,
+  a:(b,d)=>fill(b,'10% de 480 = __ · 5% de 480 = __ · 15% de 480 = __',[48,24,72],'48 (vírgula uma casa), 24 (metade), 72 (soma dos dois). Sem fazer conta armada.',d)},
+ {h:`<h2>Aumento e desconto: multiplique pelo fator</h2><p>Aumentar 15% é ficar com 100% + 15% = 115% do valor: multiplique por <b>1,15</b>. Descontar 15% é ficar com 85%: multiplique por <b>0,85</b>. Isso evita fazer duas contas.</p>`,
+  a:(b,d)=>{b.innerHTML=`<label class="row">Valor: <b>R$ 80</b> · ajuste: <input type="range" class="rg" min="-50" max="50" step="5" value="15"> <b class="pv">+15%</b></label><div class="pbar"><span class="pb0" style="width:53%">80</span></div><div class="pbar"><span class="pb1"></span></div><p class="pf"></p><div class="fl"></div>`;
+   const g=()=>{const p=+b.querySelector('.rg').value;const v=80*(1+p/100);b.querySelector('.pv').textContent=(p>=0?'+':'')+p+'%';const s=b.querySelector('.pb1');s.style.width=v/1.5+'%';s.textContent=String(v).replace('.',',');b.querySelector('.pf').innerHTML=`Fator: <b>${String(1+p/100).replace('.',',')}</b> → 80 × ${String(1+p/100).replace('.',',')} = <b>${String(v).replace('.',',')}</b>`};b.querySelector('.rg').oninput=g;g();
+   fill(b.querySelector('.fl'),'R$ 80 com aumento de 15% = R$ __ · R$ 80 com desconto de 25% = R$ __',[92,60],'80 × 1,15 = 92; 80 × 0,75 = 60.',d)}},
+ {h:`<h2>Variação percentual: divida pelo antigo</h2><p>Se algo passou de 40 para 50, aumentou 10. Mas 10 em relação a quê? Ao valor <b>de antes</b>: 10 ÷ 40 = 0,25 = 25%.</p><p>Fórmula: (novo − antigo) ÷ antigo. A pegadinha da banca é dividir pelo novo (10 ÷ 50 = 20%).</p>`,
+  a:(b,d)=>fill(b,'De 40 para 50: aumento de __% · De 50 para 40: redução de __%',[25,20],'Subir de 40 a 50 é +25%; descer de 50 a 40 é −20%. Não são simétricos porque a base muda.',d)}]},
+{id:'m13',t:'13. Razão, proporção e regra de três',grp:'Matemática',gen:'r3',S:[
+ {h:`<h2>Diretas ou inversas?</h2><p>Duas grandezas são <b>diretamente proporcionais</b> quando, se uma dobra, a outra também dobra (quilos e preço). São <b>inversamente proporcionais</b> quando, se uma dobra, a outra cai pela metade (servidores e dias para terminar a mesma tarefa).</p><p>Esse é o único passo que exige pensar. Separe os casos.</p>`,
+  a:(b,d)=>buckets(b,['Diretas (sobe e sobe)','Inversas (sobe e desce)'],[['Quilos comprados × preço pago',0,'Mais quilos, mais dinheiro.'],['Servidores × dias para terminar o lote',1,'Mais gente, menos dias.'],['Velocidade × tempo de viagem',1,'Mais rápido, menos tempo.'],['Horas trabalhadas × processos analisados',0,'Mais horas, mais processos.'],['Torneiras abertas × tempo para encher a caixa',1,'Mais torneiras, menos tempo.'],['Páginas impressas × tinta gasta',0,'Mais páginas, mais tinta.']],d)},
+ {h:`<h2>Regra de três direta: monte a tabela</h2><p>Escreva as grandezas em colunas, com os valores correspondentes na mesma linha. Se são diretas, <b>multiplique em cruz</b>.</p><table class="tt"><tr><th>kg</th><th>R$</th></tr><tr><td>3</td><td>18</td></tr><tr><td>7</td><td>x</td></tr></table><p>3 · x = 7 · 18 → x = 126 ÷ 3.</p>`,
+  a:(b,d)=>fill(b,'3 kg custam R$ 18. 7 kg custam R$ __',[42],'3x = 126 → x = 42. Confira o bom senso: mais de o dobro dos quilos, mais do dobro do preço.',d)},
+ {h:`<h2>Regra de três inversa: multiplique em linha</h2><p>Quando as grandezas são inversas, o produto se mantém: <b>servidores × dias</b> é o “tamanho” do trabalho. 6 servidores em 10 dias = 60 servidor-dias. Com 4 servidores, 60 ÷ 4.</p><p>Na prova, quem faz em cruz aqui erra. Antes da conta, pergunte: “mais gente, mais ou menos dias?”</p>`,
+  a:(b,d)=>fill(b,'6 servidores terminam o lote em 10 dias. 4 servidores terminam em __ dias',[15],'6 × 10 = 4 × x → x = 15. Menos gente, mais dias: faz sentido.',d)},
+ {h:`<h2>Regra de três composta: uma grandeza por vez</h2><p>Coloque a incógnita (dias) como referência e compare cada outra grandeza só com ela: mais processos → mais dias (direta); mais servidores → menos dias (inversa); mais horas por dia → menos dias (inversa).</p><p>Depois multiplique: x = dias · (razões diretas) · (razões inversas viradas).</p><p class="prem">5 servidores, 8 h/dia, analisam 200 processos em 10 dias. Quantos dias 10 servidores, 4 h/dia, levam para 400 processos?</p>`,
+  a:(b,d)=>fill(b,'x = 10 × (400/200) × (5/10) × (8/4) = __ dias',[20],'10 × 2 × 0,5 × 2 = 20. O dobro de processos (×2) com o dobro de gente (÷2) e metade das horas (×2).',d)}]},
+{id:'m14',t:'14. Juros simples e compostos',grp:'Matemática',gen:'juros',S:[
+ {h:`<h2>Juros simples: sempre sobre o valor inicial</h2><p>No regime <b>simples</b>, o juro de cada período é calculado sobre o capital inicial (C). Se você aplica R$ 1.000 a 10% ao ano, ganha R$ 100 todo ano. Fórmula: <b>J = C · i · t</b>, e o montante é M = C + J.</p><p>No regime <b>composto</b>, o juro de cada período entra na base do próximo: “juros sobre juros”. Fórmula: <b>M = C · (1 + i)<sup>t</sup></b>. Mexa nos controles e compare.</p>`,
+  a:(b,d)=>{b.innerHTML=`<label class="row">Taxa ao ano <input type="range" class="ri" min="5" max="30" step="5" value="10"> <b class="vi">10%</b></label><label class="row">Anos <input type="range" class="rt" min="1" max="10" value="5"> <b class="vt">5</b></label><div class="jchart"></div><p class="jleg"><span class="k s"></span> simples <span class="k c"></span> compostos (R$ 1.000 iniciais)</p><div class="fl"></div>`;
+   const g=()=>{const i=+b.querySelector('.ri').value/100,t=+b.querySelector('.rt').value;b.querySelector('.vi').textContent=Math.round(i*100)+'%';b.querySelector('.vt').textContent=t;const mx=1000*(1+i)**t;
+    b.querySelector('.jchart').innerHTML=[...Array(t)].map((_,k)=>{const y=k+1,s=1000*(1+i*y),c=1000*(1+i)**y;return `<div class="jy"><div class="jb s" style="height:${s/mx*100}%" title="${brl(s)}"></div><div class="jb c" style="height:${c/mx*100}%" title="${brl(c)}"></div><span>${y}</span></div>`}).join('')+`<p class="note jt">Ano ${t}: simples ${brl(1000*(1+i*t))} · compostos ${brl(mx)}</p>`};
+   b.querySelector('.ri').oninput=g;b.querySelector('.rt').oninput=g;g();
+   choose(b.querySelector('.fl'),'No 1º ano, os dois regimes rendem:',['O mesmo valor','Compostos rendem mais','Simples rendem mais'],0,'No 1º período não há juro anterior para render: simples e compostos empatam. A diferença começa no 2º.',d)}},
+ {h:`<h2>Calcule juros simples</h2><p>Use J = C · i · t, com a taxa em decimal (5% = 0,05) e taxa e tempo na <b>mesma unidade</b> (ao mês com meses, ao ano com anos).</p>`,
+  a:(b,d)=>fill(b,'R$ 2.000 a 5% ao mês, juros simples, por 6 meses: juros = R$ __ · montante = R$ __',[600,2600],'J = 2.000 × 0,05 × 6 = 600; M = 2.000 + 600 = 2.600.',d)},
+ {h:`<h2>Calcule juros compostos</h2><p>Multiplique pelo fator (1 + i) uma vez por período. Para 2 anos a 10%: × 1,1 × 1,1 = × 1,21. Para 3 anos: × 1,331. A banca costuma dar taxas “redondas” para a conta sair na mão.</p>`,
+  a:(b,d)=>fill(b,'R$ 1.000 a 10% ao ano, compostos, por 2 anos: montante = R$ __ · e por 3 anos: R$ __',[1210,1331],'1.000 × 1,1 = 1.100; × 1,1 = 1.210; × 1,1 = 1.331. No simples seriam 1.200 e 1.300.',d)}]},
+{id:'m15',t:'15. MMC, MDC e frações',grp:'Matemática',gen:'mmc',S:[
+ {h:`<h2>MMC: quando as coisas voltam a coincidir</h2><p>Um ônibus sai a cada 4 minutos e outro a cada 6. Saíram juntos agora. Quando saem juntos de novo? No primeiro número que está nas duas listas de múltiplos: o <b>mínimo múltiplo comum</b>.</p><p>Toque no minuto em que voltam a sair juntos.</p>`,
+  a:(b,d)=>{b.innerHTML=`<div class="tl">${[...Array(25)].map((_,m)=>`<button class="tk" data-m="${m}"><span>${m}</span>${m%4===0?'<i class="d4"></i>':''}${m%6===0?'<i class="d6"></i>':''}</button>`).join('')}</div><p class="jleg"><span class="k s"></span> ônibus A (a cada 4) <span class="k c"></span> ônibus B (a cada 6)</p>`;
+   b.addEventListener('click',e=>{const t=e.target.closest('.tk');if(!t)return;const m=+t.dataset.m;if(m===12){t.classList.add('on');say(b,'✓ 12 minutos. MMC(4, 6) = 12. Palavras que pedem MMC: “voltam a se encontrar”, “coincidem de novo”, “ao mesmo tempo”.',true);d()}else if(m===0)say(b,'Esse é o ponto de partida. Procure o próximo encontro.',false);else{t.classList.add('bad');setTimeout(()=>t.classList.remove('bad'),500);say(b,m%4===0||m%6===0?'Só um dos ônibus sai nesse minuto.':'Nenhum ônibus sai nesse minuto.',false)}})}},
+ {h:`<h2>MDC: dividir em partes iguais, o maior possível</h2><p>48 canetas e 72 blocos em kits iguais, sem sobrar nada, com o maior número de kits. O número de kits precisa dividir 48 e 72 ao mesmo tempo: é o <b>máximo divisor comum</b>.</p><p>Divisores de 48: 1, 2, 3, 4, 6, 8, 12, 16, 24, 48. Divisores de 72: 1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72.</p>`,
+  a:(b,d)=>fill(b,'Maior número de kits: __ · cada kit tem __ canetas e __ blocos',[24,2,3],'MDC(48, 72) = 24 kits, com 2 canetas e 3 blocos em cada.',d)},
+ {h:`<h2>Fração de um todo</h2><p>Kaio gasta 1/3 do salário com aluguel e 1/4 com comida. Que fração sobra? Ponha tudo no mesmo denominador (MMC de 3 e 4 = 12): 1/3 = 4/12 e 1/4 = 3/12. Gastou 7/12; sobram 5/12. Toque nos botões e veja a barra.</p>`,
+  a:(b,d)=>{b.innerHTML=`<div class="fbar">${Array(12).fill('<i></i>').join('')}</div><div class="row"><button class="btn sm ghost" data-f="4">Aluguel: 1/3 (4 partes)</button><button class="btn sm ghost" data-f="3">Comida: 1/4 (3 partes)</button></div><div class="fl"></div>`;let used=0,clicked=new Set();
+   b.addEventListener('click',e=>{const x=e.target.closest('[data-f]');if(!x||clicked.has(x.dataset.f))return;clicked.add(x.dataset.f);x.disabled=true;const k=+x.dataset.f;const cells=[...b.querySelectorAll('.fbar i')];for(let j=used;j<used+k;j++)cells[j].className=k===4?'a':'c';used+=k;
+    if(clicked.size===2)fill(b.querySelector('.fl'),'Sobram __/12. Se sobraram R$ 1.500, o salário é R$ __',[5,3600],'5/12 do salário = 1.500 → 1/12 = 300 → salário = 12 × 300 = 3.600.',d)})}}]});
+const GRP_OF=m=>m.grp||'Lógica';
+
+/* ---------- v2: revisão espaçada (Leitner), confiança, sessão de hoje ---------- */
+const DAY=864e5,IV=[0,1,3,7,14,30];/* dias de espera ao entrar na caixa 1..5 */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+store.days=store.days||{};store.cal=store.cal||{c:{ok:0,n:0},g:{ok:0,n:0}};store.hoje=store.hoje||{};
+store.erros.forEach((e,i)=>{if(!e.id)e.id=(e.t||Date.now())+'-'+i;if(!e.box){e.box=1;e.due=(e.t||Date.now())+DAY}});save();
+function addCard(q,kind){if(store.erros.some(e=>e.stem===q.stem&&JSON.stringify(e.opts)===JSON.stringify(q.opts)))return;
+ store.erros.unshift({id:Date.now()+'-'+rnd(1e6),kind,area:q.area,src:q.src,stem:q.stem,opts:q.opts,ans:q.ans,expl:q.expl,prem:q.prem||'',t:Date.now(),box:1,due:Date.now()+DAY});store.erros=store.erros.slice(0,300);save()}
+function leitner(id,ok){const e=store.erros.find(x=>x.id===id);if(!e)return;if(ok){e.box=Math.min(6,e.box+1);e.due=Date.now()+(IV[e.box]||0)*DAY}else{e.box=1;e.due=Date.now()+DAY}save()}
+const dueList=()=>store.erros.filter(e=>e.box<=5&&e.due<=Date.now());
+function streak(){let n=0;const d=new Date();for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(store.days[k])n++;else if(n||k!==today())break;d.setDate(d.getDate()-1);if(n>400)break}return n}
+function confUI(el,q,ok){const c=document.createElement('div');c.className='conf';c.innerHTML=`<span class="note">Antes de seguir: você tinha certeza?</span><button class="chip" data-c="c">Tinha certeza</button><button class="chip" data-c="g">Chutei</button>`;
+ c.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;const s=store.cal[k];s.n++;if(ok)s.ok++;save();
+  c.innerHTML=`<span class="note">${ok&&k==='g'?'Acerto no chute foi para o caderno: vai voltar amanhã para virar certeza.':!ok&&k==='c'?'Errou com certeza: este é o erro que mais vale corrigir. Já está no caderno.':ok?'Boa. Acerto seguro.':'Registrado. Está no caderno para revisão.'}</span>`;
+  if(ok&&k==='g')addCard(q,'chute')});el.querySelector('.fb').appendChild(c)}
+
+/* ---------- caderno com caixas ---------- */
+function drawErr(){const L=store.erros,now=Date.now();const cnt=[1,2,3,4,5,6].map(b=>L.filter(e=>e.box===b).length);const due=dueList();
+ $('#leit').innerHTML=[1,2,3,4,5,6].map((b,i)=>`<div class="lb ${b===6?'dom':''}"><b>${cnt[i]}</b><span>${b===6?'dominadas':'caixa '+b}</span><em>${b===6?'saiu da fila':b===1?'volta em 1 dia':'volta em '+IV[b]+' dias'}</em></div>`).join('');
+ $('#errDue').textContent=due.length;$('#errRedo').disabled=!due.length;
+ const c=store.cal;$('#calib').innerHTML=c.c.n+c.g.n?`Quando você diz <b>“tinha certeza”</b>, acerta ${c.c.n?Math.round(c.c.ok/c.c.n*100):0}% (${c.c.n} respostas). No <b>“chutei”</b>, ${c.g.n?Math.round(c.g.ok/c.g.n*100):0}% (${c.g.n}). Se a certeza passar de 90% e o chute ficar perto de 20%, sua calibração está boa.`:'Responda questões e marque “tinha certeza” ou “chutei” para ver sua calibração.';
+ $('#errList').innerHTML=L.length?'':'<p class="note">Nenhuma questão no caderno ainda. Erros e acertos no chute entram aqui sozinhos.</p>';
+ L.slice(0,30).forEach(e=>{const el=renderQ(Object.assign({},e,{src:`${e.src} · caixa ${e.box>5?'✓':e.box} · ${e.box>5?'dominada':e.due<=now?'vencida':'volta '+new Date(e.due).toLocaleDateString('pt-BR')}`}),$('#errList'),{noRecord:true,noConf:true});reveal(el,e,null,false);el.querySelector('.verd').textContent='Gabarito: '+LET[e.ans]+'.'})}
+function reviewSession(box,max=10,onEnd){const due=shuf(dueList()).slice(0,max);box.innerHTML='';if(!due.length){box.innerHTML='<p class="say y">Nada vencido. Fila em dia.</p>';onEnd&&onEnd();return}
+ let left=due.length;const head=document.createElement('p');head.className='goal';head.textContent=`Revisão espaçada: ${left} questão(ões). Acertou, sobe de caixa; errou, volta para a caixa 1.`;box.appendChild(head);
+ due.forEach(e=>renderQ(Object.assign({},e,{src:e.src+' · caixa '+e.box}),box,{noConf:true,onAnswer:ok=>{leitner(e.id,ok);left--;head.textContent=left?`Faltam ${left}.`:'Revisão concluída.';if(!left&&onEnd)onEnd()}}))}
+$('#errRedo').onclick=()=>{reviewSession($('#errList'),10,()=>drawErr&&setTimeout(()=>{},0))};
+$('#errClear').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){store.erros=[];save();drawErr();b.textContent='Limpar caderno';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Confirmar: apagar tudo'}};
+
+/* ---------- sessão de hoje ---------- */
+const LEI_DIA=['l8142','l8080','d7508','lc141','d1232','cf','l8080','l8745','lc141','l13460','l8080','d7508','l8112'];
+function nextStep(grp){const weak=store.niv?Object.values(store.niv.by).filter(r=>r.ok<r.n).map(r=>r.m):[];const L=TR.filter(m=>(m.grp||'Lógica')===grp);const ord=[...L.filter(m=>weak.includes(m.id)),...L.filter(m=>!weak.includes(m.id))];
+ for(const m of ord){const d=new Set(TP[m.id]||[]);for(let s=0;s<m.S.length;s++)if(!d.has(s))return{m,s}}return null}
+function mark(k){const t=today();store.hoje[t]=store.hoje[t]||{};store.hoje[t][k]=1;save();drawHoje()}
+function drawHoje(){const t=today(),H=store.hoje[t]||{},due=dueList().length,nl=nextStep('Lógica'),nm=nextStep('Matemática');const idx=Math.floor(new Date(t+'T12:00:00')/DAY)%LEI_DIA.length;const lk=LEI_DIA[idx];const ln=LK[lk]?LK[lk].name:'—';
+ const st=streak();const dots=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return `<i class="${store.days[k]?'on':''}" title="${d.toLocaleDateString('pt-BR')}"></i>`}).join('');
+ $('#hojeHead').innerHTML=`<div><h2 style="margin:0">Sessão de hoje</h2><p class="note" style="margin:4px 0 0">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})} · cerca de 2 horas · faça na ordem</p></div><div class="stk"><div class="dots14">${dots}</div><span><b>${st}</b> ${st===1?'dia':'dias'} seguidos</span></div>`;
+ const B=[
+  ['rev','Revisar o que está vencendo',due?`${due} questão(ões) do caderno venceram hoje. Revisar antes de aprender coisa nova segura o que você já sabe.`:'Nenhuma questão vencida. Se errar algo hoje, ela volta amanhã.',due?`<button class="btn sm" data-h="rev">Revisar ${due}</button>`:'',!due||H.rev],
+  ['rlm','Aprender: raciocínio lógico e matemático',`${store.niv?'':'Primeira vez? Faça o <b>teste de nivelamento</b> (15 questões): ele escolhe por onde começar. '}Lógica: ${nl?`<b>${nl.m.t}</b>, passo ${nl.s+1}`:'concluída'}. Matemática: ${nm?`<b>${nm.m.t}</b>, passo ${nm.s+1}`:'concluída'}. Faça um passo de cada.`,`${store.niv?'':'<button class="btn sm" data-h="niv">Teste de nivelamento</button>'}<button class="btn sm${store.niv?'':' ghost'}" data-h="rlm" data-g="Lógica">Lógica</button><button class="btn sm ghost" data-h="rlm" data-g="Matemática">Matemática</button>`,H.rlm],
+  ['lei','Lei seca ativa: '+ln,'Leia em modo lacuna: a palavra-trava fica escondida e você tenta lembrar antes de tocar. Depois, 5 questões só dessa norma.',`<button class="btn sm" data-h="lei" data-k="${lk}">Ler em lacunas</button><button class="btn sm ghost" data-h="leiq" data-k="${lk}">5 questões</button>`,H.leiq],
+  ['mix','Fechar com treino misto','10 questões intercaladas (SUS, Constitucional, Administrativo e RLM). Misturar assuntos treina escolher a estratégia certa, como na prova.',`<button class="btn sm" data-h="mix">Começar</button>`,H.mix]];
+ $('#hojeSteps').innerHTML=B.map((b,i)=>`<li class="hs ${b[4]?'done':''}"><span class="n">${b[4]?'✓':i+1}</span><div><h3>${b[1]}</h3><p>${b[2]}</p><div class="row">${b[3]}</div></div></li>`).join('');}
+$('#hojeSteps').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h,box=$('#hojeBox');
+ if(k==='rev'){reviewSession(box,15,()=>mark('rev'));box.scrollIntoView({block:'start'})}
+ if(k==='rlm'){mark('rlm');const ns=nextStep(b.dataset.g);location.hash='rlm';setTimeout(()=>ns?showT(ns.m.id,ns.s):showT(b.dataset.g==='Matemática'?'m12':'m1'),20)}
+ if(k==='niv'){location.hash='rlm';setTimeout(nivel,20)}
+ if(k==='lei'){mark('lei');location.hash='lei';setTimeout(()=>{$('#lm-lacuna').checked=true;showLaw(b.dataset.k)},30)}
+ if(k==='leiq'){box.innerHTML='';for(let i=0;i<5;i++){const q=genFrom(b.dataset.k);if(q)renderQ(q,box)}mark('leiq');box.scrollIntoView({block:'start'})}
+ if(k==='mix'){box.innerHTML='';runMix(box);mark('mix');box.scrollIntoView({block:'start'})}});
+function runMix(box){const plan=['sus','sus','sus','sus','sus','cf','l8745','rlm','rlm','sus'];for(const p of shuf(plan)){const q=p==='rlm'?rlmAny():genFrom(p);if(q)renderQ(q,box)}}
+
+/* ---------- método (revisão de literatura, referências, UX) ---------- */
+const LIT=[
+ ['Prática de recuperação','Testar a memória ensina mais do que reler. É a técnica com mais evidência acumulada (mais de um século de estudos).','Roediger & Karpicke (2006); Dunlosky et al. (2013): utilidade alta','Questão em toda tela; lei seca em modo lacuna; trilha que só avança quando você acerta.','https://pubmed.ncbi.nlm.nih.gov/16507066/'],
+ ['Prática distribuída (espaçamento)','Revisar em sessões espaçadas retém mais do que estudar em bloco. Meta-análise com 839 comparações em 317 experimentos.','Cepeda et al. (2006); Dunlosky et al. (2013): utilidade alta','Caderno com 5 caixas (1, 3, 7, 14 e 30 dias). A sessão de hoje começa pelas vencidas.','https://pubmed.ncbi.nlm.nih.gov/16719566/'],
+ ['Intercalação','Misturar tipos de problema obriga a escolher a estratégia. Em ensaio com 7º ano: 72% contra 38% na prova tardia.','Rohrer, Dedrick & Burgess (2014); ensaio randomizado de 2020','Treino misto e simulado alternam normas e RLM; o fechamento do dia sorteia e embaralha os tipos.','https://link.springer.com/article/10.3758/s13423-014-0588-3'],
+ ['Exemplo resolvido e retirada do apoio','Iniciante aprende mais vendo o passo a passo; com a experiência o apoio atrapalha (efeito de reversão da expertise).','Teoria da carga cognitiva (Sweller); fading (Renkl et al., 2002)','Trilha de RLM: explicação curta + atividade guiada; no fim do módulo, questão sem apoio no estilo da banca.','https://link.springer.com/10.1186/s13673-015-0048-8'],
+ ['Feedback sobre a tarefa','Feedback é das maiores influências na aprendizagem, mas depende do tipo: funciona quando diz o que estava errado e como corrigir.','Hattie & Timperley (2007); Wisniewski, Zierer & Hattie (2020): d = 0,48','O gabarito mostra o artigo, a palavra original e a palavra trocada. RLM mostra a conta e a tabela.','https://www.uky.edu/~gmswan3/575/Hattie_Timperly_2007.pdf'],
+ ['Confiança e calibração','Feedback aumenta a retenção de acertos dados com pouca confiança: o acerto no chute precisa voltar.','Butler, Karpicke & Roediger (2008)','Depois de cada resposta: “tinha certeza” ou “chutei”. Chute certo entra no caderno; o caderno mostra sua calibração.','https://ies.ed.gov/use-work/awards/test-enhanced-learning-classroom'],
+ ['Grifar e reler rendem pouco','Grifo e releitura são as técnicas mais usadas e das menos eficazes.','Dunlosky et al. (2013): utilidade baixa','O marca-texto deixou de ser o modo recomendado da lei seca; o modo lacuna transforma o grifo em pergunta.','https://www.pubmed.gov/26173288/']];
+const REF=[
+ ['Brilliant','Aprender fazendo: cada conceito começa por um problema interativo, com retorno enquanto o raciocínio está fresco; depois a prática retira o apoio.','Trilha de RLM com interruptores, peças para arrastar, urna e diagrama; questões sem apoio no fim.','https://brilliant.org/resources/choosing-brilliant/how-brilliant-teaches-math/'],
+ ['Duolingo','Caminho único que decide o próximo passo, revisões embutidas no caminho e sequência de dias (quem chega a 7 dias tem 2,4 vezes mais chance de voltar no dia seguinte). O redesign mais recente buscou reduzir o estresse.','Tela “Hoje” decide a ordem; sequência discreta de 14 dias, sem punição nem perda de pontos.','https://blog.duolingo.com/improving-the-streak'],
+ ['Anki e caixas de Leitner','Cartões sobem de caixa quando você acerta e voltam ao início quando erra; o intervalo cresce a cada caixa.','Caderno de erros automático com 5 caixas e “dominadas”.','https://en.wikipedia.org/wiki/Leitner_system'],
+ ['Qconcursos e TEC','Concurseiros montam à mão dezenas de cadernos de erros por disciplina: sinal de necessidade real, resolvida com trabalho manual.','Erro e chute entram no caderno sozinhos, com data de volta.','https://www.qconcursos.com/usuario/perfil/sara_htnha012'],
+ ['Vade-mécum anotado','O objeto físico do concurseiro: lei seca, marca-texto amarelo, caneta vermelha.','Identidade visual: papel branco, azul SUS, amarelo nas travas, vermelho na correção, serifa só no texto legal.','']];
+const HEUR=[
+ ['Visibilidade do estado','Não havia uma tela que dissesse o que fazer hoje.','Tela Hoje com 4 blocos numerados, ✓ ao concluir e sequência de dias.'],
+ ['Controle e liberdade','Simulado marcava a alternativa escolhida com a mesma cor do gabarito.','Seleção neutra no simulado (cinza); cor só aparece na correção.'],
+ ['Prevenção de erros','Limpar o caderno era um clique.','Mantido o duplo toque de confirmação.'],
+ ['Reconhecer em vez de lembrar','O caderno era uma lista longa sem prioridade.','Quadro de caixas e botão “Revisar N vencidas”.'],
+ ['Acessibilidade','Áreas de soltar (caixas, diagrama, pares) não recebiam foco do teclado; bolas da urna não respondiam ao Enter.','Áreas de soltar focáveis; Enter/Espaço funcionam; alvos de 44 px.'],
+ ['Estética e minimalismo','Diagnóstico ocupava a abertura; o estudo ficava a um clique.','Hoje vira a primeira tela; diagnóstico vira aba.']];
+const CODE=[
+ ['Código morto','Lições antigas de RLM (array RLM e curR) continuavam no arquivo sem uso depois da trilha.','Removidas.'],
+ ['Estado de prova','Seleção no simulado usava a classe .ok, a mesma do gabarito.','Classe .pick própria, removida na correção.'],
+ ['Caderno sem agenda','Erros eram guardados sem data de revisão.','Cada item ganhou id, caixa e data de volta; itens antigos migram para a caixa 1.'],
+ ['Grifo passivo','Marca-texto era o único modo de leitura.','Três modos: limpo, marca-texto e lacunas.'],
+ ['Teclado no arrastar','Zonas eram <div> sem tabindex.','tabindex="0" e role="button" nas zonas.'],
+ ['Gancho de teste','window.__lab expõe geradores para os testes automáticos.','Mantido (só leitura); remover ao virar produto.']];
+function drawMetodo(){
+ $('#litT').innerHTML=LIT.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[4]?`<a href="${r[4]}">${r[2]}</a>`:r[2]}</td><td>${r[3]}</td></tr>`).join('');
+ $('#refG').innerHTML=REF.map(r=>`<div class="card"><h3>${r[3]?`<a href="${r[3]}">${r[0]}</a>`:r[0]}</h3><p>${r[1]}</p><p class="note"><b>Aqui:</b> ${r[2]}</p></div>`).join('');
+ $('#heurT').innerHTML=HEUR.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+ $('#codeT').innerHTML=CODE.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+drawMetodo();
+
+/* ---------- rotas ---------- */
+const VIEWS=['hoje','rlm','lei','treino','simulado','erros','painel','metodo','fontes'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'hoje';VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='erros')drawErr();if(v==='hoje')drawHoje();$('header.top').classList.toggle('compact',v!=='hoje')}
+addEventListener('hashchange',route);route();showT('m1');drawHoje();
+window.__lab={GEN,travaQ,LK,mutate,units,genFrom,parseF,sig,rlmAny};
+
+fetch('leis.json').then(r=>r.json()).then(d=>{LAWS=d;d.forEach(L=>LK[L.key]=L);showLaw(curLaw);drawHoje()}).catch(()=>{$('#lawText').innerHTML='<p class="note">Não carreguei o arquivo das leis. Recarregue a página.</p>'});
+}
+</script>
+</body>
+</html>
